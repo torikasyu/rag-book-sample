@@ -1,0 +1,19 @@
+{
+  "name": "rag-lt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "step0": "tsx --env-file-if-exists=.env.local scripts/00-hello.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.126",
+    "ai": "^7.0.181"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
