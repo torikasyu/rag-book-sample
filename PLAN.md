@@ -38,7 +38,7 @@
 | 埋め込みの次元数 | 768 |
 | PDFのテキスト抽出 | `unpdf` |
 | チャンク化 | `@langchain/textsplitters` |
-| 保存 | SQLite(`better-sqlite3`)。1テーブル、ファイルは `rag.db` |
+| 保存 | SQLite(Node.js 標準の `node:sqlite`)。1テーブル、ファイルは `rag.db` |
 | 類似度の計算 | 自前の JavaScript(全件の内積)。拡張は使わない |
 | Web画面 | Next.js + AI SDK の `useChat` / `streamText` |
 
