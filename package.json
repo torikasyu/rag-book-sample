@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev",
     "step0": "tsx --env-file-if-exists=.env.local scripts/00-hello.ts",
     "typecheck": "tsc --noEmit",
     "step1": "tsx --env-file-if-exists=.env.local scripts/01-embed.ts",
@@ -14,12 +15,18 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",
+    "@ai-sdk/react": "^4.0.186",
     "@langchain/textsplitters": "^1.0.2",
     "ai": "^7.0.181",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "unpdf": "^2.2.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.7",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

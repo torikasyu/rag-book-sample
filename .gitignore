@@ -6,3 +6,6 @@ rag.db
 rag.db-*
 data/*.pdf
 .DS_Store
+next-env.d.ts
+*.tsbuildinfo
+.claude/
