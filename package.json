@@ -7,7 +7,8 @@
     "step0": "tsx --env-file-if-exists=.env.local scripts/00-hello.ts",
     "typecheck": "tsc --noEmit",
     "step1": "tsx --env-file-if-exists=.env.local scripts/01-embed.ts",
-    "step2": "tsx --env-file-if-exists=.env.local scripts/02-store.ts"
+    "step2": "tsx --env-file-if-exists=.env.local scripts/02-store.ts",
+    "step3": "tsx --env-file-if-exists=.env.local scripts/03-search.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",
