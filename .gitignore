@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env
+.env.local
+rag.db
+rag.db-*
+data/*.pdf
+.DS_Store
