@@ -9,7 +9,8 @@
     "step1": "tsx --env-file-if-exists=.env.local scripts/01-embed.ts",
     "step2": "tsx --env-file-if-exists=.env.local scripts/02-store.ts",
     "step3": "tsx --env-file-if-exists=.env.local scripts/03-search.ts",
-    "step4": "tsx --env-file-if-exists=.env.local scripts/04-ingest.ts"
+    "step4": "tsx --env-file-if-exists=.env.local scripts/04-ingest.ts",
+    "step5": "tsx --env-file-if-exists=.env.local scripts/05-ask.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",
