@@ -18,7 +18,14 @@ export async function rankChunks(
 ): Promise<SearchResult[]> {
   // 1. 質問をベクトルにする。検索する側なので、用途は RETRIEVAL_QUERY。
   const queryVector = await embedText(query, "RETRIEVAL_QUERY");
+  return rankChunksByVector(db, queryVector);
+}
 
+/** ベクトルにし終えた質問で、全チャンクを順位付けする(Gemini は呼ばない)。 */
+export function rankChunksByVector(
+  db: DatabaseSync,
+  queryVector: number[],
+): SearchResult[] {
   // 2. 保存してある全チャンクを取り出す。
   const chunks = selectAllChunks(db);
 

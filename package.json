@@ -8,11 +8,14 @@
     "typecheck": "tsc --noEmit",
     "step1": "tsx --env-file-if-exists=.env.local scripts/01-embed.ts",
     "step2": "tsx --env-file-if-exists=.env.local scripts/02-store.ts",
-    "step3": "tsx --env-file-if-exists=.env.local scripts/03-search.ts"
+    "step3": "tsx --env-file-if-exists=.env.local scripts/03-search.ts",
+    "step4": "tsx --env-file-if-exists=.env.local scripts/04-ingest.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.126",
-    "ai": "^7.0.181"
+    "@langchain/textsplitters": "^1.0.2",
+    "ai": "^7.0.181",
+    "unpdf": "^2.2.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.7",
