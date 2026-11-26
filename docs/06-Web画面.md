@@ -40,6 +40,8 @@ npm run dev
 
 資料の行を押すと、チャンクの全文が開く。回答の `[1]` と資料の `[1]` を突き合わせると、回答の根拠を画面の中で確かめられる。
 
+ページ番号(`p.20` など)を押すと、PDF の該当ページが別のタブで開く。チャンクは取り出したテキストなので、表の崩れなどは PDF の紙面と見比べて確かめる。
+
 「コンクリートの湿潤養生の期間は」と質問したときの表示は、次のとおりだった。
 
 ```
@@ -63,6 +65,7 @@ LLM に渡した資料(類似度の高い順)
 | [app/page.tsx](../app/page.tsx) | ブラウザ | 画面。質問を送り、返ってきたものを表示する |
 | [app/api/chat/route.ts](../app/api/chat/route.ts) | サーバー | API。検索し、LLM に答えさせ、結果を返す |
 | [lib/chat-types.ts](../lib/chat-types.ts) | 両方 | 画面とサーバーでやり取りするデータの形 |
+| [app/pdf/[name]/route.ts](../app/pdf/[name]/route.ts) | サーバー | `data/` の PDF を返す。出典のリンクから開く |
 | [app/layout.tsx](../app/layout.tsx)、[app/globals.css](../app/globals.css) | ブラウザ | ページの枠と見た目 |
 
 「サーバー」といっても、`npm run dev` で自分のPCの中に立ち上がるプログラムである。外部には公開されない。

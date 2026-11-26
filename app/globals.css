@@ -207,3 +207,15 @@ form button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+.hits a {
+  color: var(--accent);
+}
+
+.hits a.location {
+  text-decoration: none;
+}
+
+.hits a.location:hover {
+  text-decoration: underline;
+}

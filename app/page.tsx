@@ -97,6 +97,15 @@ export default function Page() {
   );
 }
 
+/**
+ * PDF の該当ページを開くリンク。location は「p.60」の形なので、数字だけ取り出す。
+ * 「#page=60」は、ブラウザの PDF 表示機能が解釈する。
+ */
+function pdfLink(hit: Hit): string {
+  const page = hit.location.replace(/\D/g, "");
+  return `/pdf/${encodeURIComponent(hit.path)}${page ? `#page=${page}` : ""}`;
+}
+
 /** LLM に渡したチャンクの一覧。行を開くと、チャンクの全文が見える。 */
 function Hits({ hits }: { hits: Hit[] }) {
   return (
@@ -107,10 +116,23 @@ function Hits({ hits }: { hits: Hit[] }) {
           <summary>
             <span className="no">[{hit.no}]</span>
             <span className="score">{hit.score.toFixed(3)}</span>
-            <span className="location">{hit.location}</span>
+            <a
+              className="location"
+              href={pdfLink(hit)}
+              target="_blank"
+              rel="noreferrer"
+              title="PDF のこのページを開く"
+            >
+              {hit.location}
+            </a>
             <span className="head">{hit.text.replace(/\s+/g, " ").slice(0, 60)}…</span>
           </summary>
-          <p className="source">出典: {hit.path} {hit.location}</p>
+          <p className="source">
+            出典: {hit.path} {hit.location}{" "}
+            <a href={pdfLink(hit)} target="_blank" rel="noreferrer">
+              PDF のこのページを開く
+            </a>
+          </p>
           <pre>{hit.text}</pre>
         </details>
       ))}
