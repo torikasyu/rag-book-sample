@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAGを部品から組み立てる</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+* { margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0B1220; }
+body { font: 32px/1.2 sans-serif; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+#stage > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; visibility: hidden; }
+#stage > section.active { visibility: visible; }
+aside { display: none; }
+h1 { font-size: 96px; font-weight: 600; }
+h2 { font-size: 64px; font-weight: 600; }
+h3 { font-size: 44px; font-weight: 600; }
+p, li, h1, h2, h3, td, th { overflow-wrap: break-word; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0003; border-width: 2px 0 0 2px; }
+th, td { padding: .35em .6em; text-align: left; border: solid #0003; border-width: 0 2px 2px 0; }
+x-shape { display: block; flex: none; }
+x-shape[kind="arrow-right"] { clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40%; overflow: auto; padding: 16px 24px; background: #000C; color: #fff; font: 18px/1.7 sans-serif; display: none; }
+#notes.show { display: block; }
+#help { position: fixed; right: 12px; top: 8px; color: #fff8; font: 12px/1.4 sans-serif; }
+@media print { #help, #notes { display: none; } }
+</style>
+<style>body { font-family: 'Noto Sans JP', Arial, sans-serif; color: #3D4A5C; font-size: 30px; }
+
+section { padding: 128px 128px 160px; background: #FAF9F5; counter-increment: page; }
+
+h1 { font-size: 112px; font-weight: 700; line-height: 1.2; color: #FAF9F5; }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.25; color: #14213D; margin-bottom: 40px; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.35; color: #14213D; }
+p { font-size: 30px; line-height: 1.6; }
+
+.eyebrow { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; letter-spacing: 2px; margin-bottom: 12px; }
+.lead { font-size: 36px; line-height: 1.6; color: #14213D; margin-bottom: 40px; }
+.small { font-size: 24px; line-height: 1.6; color: #5F6B7C; }
+.note { font-size: 28px; line-height: 1.6; margin-top: 36px; }
+.label { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; margin-bottom: 12px; }
+.warn { color: #B5531A; }
+
+.pg { position: absolute; right: 128px; bottom: 64px; width: 160px; text-align: right; font-size: 24px; line-height: 1.2; color: #5F6B7C; }
+.pg::after { content: counter(page); }
+
+/* 暗い背景のスライド */
+.dark { background: #14213D; color: #C9D3E2; }
+.dark h2 { color: #FAF9F5; }
+.dark .eyebrow { color: #8DB4F0; }
+.dark .lead { color: #FAF9F5; }
+.dark .small { color: #9AA7BA; }
+.dark .pg { color: #9AA7BA; }
+.cover-title { margin-top: 140px; }
+.cover-sub { margin-top: 48px; margin-bottom: 0; }
+.cover-foot { position: absolute; left: 128px; bottom: 128px; width: 1200px; }
+
+/* 強調のスライド */
+.accent { background: #1F5FBF; color: #FAF9F5; }
+.accent .eyebrow { color: #D6E4FA; }
+.accent .lead { color: #FAF9F5; }
+.accent .pg { color: #D6E4FA; }
+.statement-title { margin-top: 150px; }
+.statement-sub { margin-top: 56px; margin-bottom: 0; }
+
+/* カード */
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #FFFFFF; border: 2px solid #DDE2EA; border-radius: 16px; padding: 36px 36px 40px; }
+.card .ttl { margin-bottom: 12px; }
+.card .body { font-size: 28px; line-height: 1.6; }
+.card .tag { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; margin-bottom: 8px; }
+.card .big { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 80px; font-weight: 700; line-height: 1.2; color: #1F5FBF; }
+.card .quote { font-size: 32px; font-weight: 500; line-height: 1.6; color: #14213D; margin-bottom: 16px; }
+.card-warn { background: #FFF6EE; border-color: #E0A070; }
+.card-warn .tag { color: #B5531A; }
+.card-warn .big { color: #B5531A; }
+.card-dark { background: #1E2D50; border-color: #3A4C78; }
+.card-dark .ttl { color: #FAF9F5; }
+.card-dark .body { color: #C9D3E2; }
+.card-dark .tag { color: #8DB4F0; }
+
+/* 流れ図 */
+.lane { margin-bottom: 36px; }
+.flow { display: flex; align-items: center; gap: 16px; }
+.step { flex: 1; background: #FFFFFF; border: 2px solid #C9D3E2; border-radius: 12px; padding: 20px 12px; }
+.step .st { font-size: 28px; font-weight: 700; line-height: 1.4; color: #14213D; text-align: center; }
+.step .sd { font-size: 24px; line-height: 1.4; color: #5F6B7C; text-align: center; }
+.step-key { background: #E8F0FC; border-color: #1F5FBF; }
+
+/* 2段組み */
+.cols { display: flex; gap: 48px; }
+.col { flex: 1; }
+.col-wide { flex: 1.3; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.sent { font-size: 28px; line-height: 1.6; margin-bottom: 16px; }
+
+/* コードと、取り出したテキスト */
+.code { background: #14213D; border-radius: 16px; padding: 32px 40px; }
+.code .ln { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 24px; line-height: 1.7; color: #E6ECF5; }
+.code .cm { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 24px; line-height: 1.7; color: #8DB4F0; }
+.code .hl { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 24px; font-weight: 700; line-height: 1.7; color: #FFC98A; }
+.part { background: #FFFFFF; border: 2px solid #DDE2EA; border-radius: 12px; padding: 20px 28px 24px; }
+.part .tag { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; margin-bottom: 4px; }
+.part .txt { font-size: 24px; line-height: 1.6; color: #3D4A5C; }
+
+/* 表 */
+table { width: 100%; font-size: 28px; color: #3D4A5C; }
+.thead { background: #E8F0FC; }
+.table-gap { margin-bottom: 40px; }
+
+.code-tight { padding: 24px 40px; }
+.card .quote-last { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">社内研修</p>
+<h1 class="cover-title">RAGを部品から<br>組み立てる</h1>
+<p class="lead cover-sub">ドキュメントをデータソースとして、LLM が答える仕組みを<br>小さな部品から順に作る</p>
+<p class="small cover-foot">[発表者名] ・ [発表日]</p>
+<aside>30分の発表です。前半で仕組みを図で説明し、後半で失敗例と Web 画面の実演を見せます。コードは最後の補足スライドにまとめてあります。</aside>
+</section>
+<section id="takeaways" data-transition="fade">
+<p class="eyebrow">はじめに</p>
+<h2>今日持ち帰ること</h2>
+<p class="lead">RAG(検索拡張生成)は、質問に関係する文章を探し出し、<br>LLM に読ませて答えさせる仕組みです。</p>
+<div class="cards">
+<div class="card"><p class="tag">1</p><h3 class="ttl">ベクトルDBは<br>普通のテーブルで作れる</h3><p class="body">文章、ベクトル、出典を1行ずつ並べるだけ。SQLite で足りる。</p></div>
+<div class="card"><p class="tag">2</p><h3 class="ttl">検索は掛け算と足し算</h3><p class="body">質問と全チャンクの類似度を計算し、高い順に並べるだけ。</p></div>
+<div class="card"><p class="tag">3</p><h3 class="ttl">回答の質は取り込み次第</h3><p class="body">取り出したテキストが崩れていれば、LLM は読み違える。</p></div>
+</div>
+<p class="pg"></p>
+<aside>最初に結論を3つ示します。RAG は特別な製品がなくても、小さな部品の組み合わせで作れます。今日はその部品を1つずつ見ていきます。3つ目は後半の失敗例で実際に見せます。</aside>
+</section>
+<section id="why" data-transition="fade">
+<p class="eyebrow">なぜ RAG か</p>
+<h2>LLMだけでは「この文書の規定」に答えられない</h2>
+<p class="lead">質問: 埋戻しは何mmごとに締め固めますか</p>
+<div class="cards">
+<div class="card card-warn"><p class="tag">検索なし(LLM の知識だけ)</p><p class="quote">「小型機械や人力の場合は200〜300mm程度、大型重機の場合は300〜500mm程度が一般的な目安です」</p><p class="body">一般論で、幅のある目安。根拠を示せず、確かめる方法がない。</p></div>
+<div class="card"><p class="tag">検索あり(RAG)</p><p class="quote">「埋戻しは、300mm程度ごとに締め固めます [1]」</p><p class="body">この仕様書の規定。出典は20ページ「3.2.3 埋戻し及び盛土」で、開けば確かめられる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>同じ質問を、検索なしと検索ありで比べた実際の結果です。検索なしの回答はもっともらしいですが、この仕様書に何と書いてあるかには答えていません。RAG は LLM の知識を増やすのではなく、答えの載った文章をその場で読ませています。</aside>
+</section>
+<section id="overview" data-transition="fade">
+<p class="eyebrow">全体像</p>
+<h2>RAG は2つの流れでできている</h2>
+<div class="lane">
+<p class="label">取り込み(事前に1回)</p>
+<div class="flow">
+<div class="step"><p class="st">PDF</p><p class="sd">330ページ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">テキスト抽出</p><p class="sd">ページごと</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">チャンク分割</p><p class="sd">最大800文字</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">ベクトル化</p><p class="sd">768次元</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">保存</p><p class="sd">SQLite の表</p></div>
+</div>
+</div>
+<div class="lane">
+<p class="label">質問応答(質問のたび)</p>
+<div class="flow">
+<div class="step"><p class="st">質問</p><p class="sd">利用者が入力</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">ベクトル化</p><p class="sd">同じモデルで</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">検索</p><p class="sd">近い上位5件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">プロンプト</p><p class="sd">指示+資料+質問</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">回答</p><p class="sd">出典つき</p></div>
+</div>
+</div>
+<p class="note">検索は、保存した表を読んで行います。この箱を、ステップ1から6で1つずつ作りました。</p>
+<p class="pg"></p>
+<aside>上が取り込みで、文書が変わったときだけ行います。下が質問応答で、質問のたびに動きます。2つをつなぐのが、青い箱の「保存」と「検索」です。以降のスライドは、この箱を左から順に説明します。</aside>
+</section>
+<section id="vectors" data-transition="fade">
+<p class="eyebrow">前提</p>
+<h2>LLM の中でも、文章はベクトルで扱われている</h2>
+<p class="lead">ベクトルは検索のための特別な道具ではなく、LLM(Transformer)がもともと使っている表現です。</p>
+<div class="flow table-gap">
+<div class="step"><p class="st">文章</p><p class="sd">質問や資料</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">トークン</p><p class="sd">細かい単位に分割</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">ベクトル</p><p class="sd">トークンごとに1つ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">Transformer</p><p class="sd">何層も変換する</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">出力</p><p class="sd">モデルで違う</p></div>
+</div>
+<div class="cards">
+<div class="card"><p class="tag">回答を作る LLM</p><h3 class="ttl">次のトークンを選ぶ</h3><p class="body">変換し終えたベクトルから、続きの1トークンを選ぶ。これを繰り返して文章を作る。</p></div>
+<div class="card"><p class="tag">埋め込みモデル</p><h3 class="ttl">文章全体を1つのベクトルにする</h3><p class="body">同じ仕組みで、文章の意味を1つのベクトルにまとめて返す。RAG の検索は、これを使う。</p></div>
+</div>
+<p class="pg"></p>
+<aside>LLM は文字をそのまま計算しているわけではありません。文章を細かい単位に分け、それぞれを数値の並び、つまりベクトルに置き換えてから処理します。Transformer は、そのベクトルどうしを見比べながら何層も変換する仕組みです。回答を作る LLM は、最後に次のトークンを選びます。埋め込みモデルは、同じ仕組みの出力を、文章全体を表す1つのベクトルにまとめて返します。次のスライドから、この埋め込みモデルを実際に使います。</aside>
+</section>
+<section id="embed" data-transition="fade">
+<p class="eyebrow">ステップ1 埋め込み</p>
+<h2>文章は、768次元のベクトルになる</h2>
+<div class="code table-gap">
+<p class="cm">文章</p>
+<p class="ln">コンクリートを打ち込んだ後は、湿潤状態を保って養生する。</p>
+<p class="cm">埋め込みモデル(gemini-embedding-001)に渡すと</p>
+<p class="hl">[-0.0168, 0.0131, 0.0059, -0.0626, 0.0028, -0.0170, … ] 768個</p>
+</div>
+<div class="cards">
+<div class="card"><h3 class="ttl">長さによらず768次元</h3><p class="body">1文でも1ページでも、768個の数値の並びになる。</p></div>
+<div class="card"><h3 class="ttl">全体の向きが意味</h3><p class="body">1つ1つの数値に意味はない。768個全体で文の意味を表す。</p></div>
+<div class="card"><h3 class="ttl">同じ文なら同じ数値</h3><p class="body">同じモデルに同じ文を渡すと、同じベクトルが返る。</p></div>
+</div>
+<p class="pg"></p>
+<aside>この数値の並びをベクトル、変換することを埋め込みと呼びます。768という数は設定値で、今回使ったモデルで選べる大きさの1つです。中身の数値を読む必要はなく、「文の意味が数値になった」と捉えれば十分です。</aside>
+</section>
+<section id="similarity" data-transition="fade">
+<p class="eyebrow">ステップ1 類似度</p>
+<h2>意味が近い文は、数値も近い</h2>
+<div class="cols">
+<div class="col">
+<p class="sent"><b>A</b> コンクリートを打ち込んだ後は、湿潤状態を保って養生する。</p>
+<p class="sent"><b>B</b> 打設後のコンクリートは、乾燥しないよう水分を与え続ける。</p>
+<p class="sent"><b>C</b> 鉄筋の継手は、重ね継手又はガス圧接とする。</p>
+<p class="sent"><b>D</b> 今日の昼食はカレーライスにした。</p>
+</div>
+<div class="col">
+<table>
+<tr class="thead"><th style="width:22%">組</th><th style="width:22%">類似度</th><th>関係</th></tr>
+<tr><td>A と B</td><td>0.954</td><td>同じ内容を別の言葉で</td></tr>
+<tr><td>A と C</td><td>0.798</td><td>同じ建築の話、内容は別</td></tr>
+<tr><td>A と D</td><td>0.700</td><td>無関係</td></tr>
+</table>
+</div>
+</div>
+<p class="note">A と B に共通する単語は「コンクリート」だけ。文字ではなく意味で比べている。<br>無関係でも 0.7 あるので、値そのものではなく<b>順位</b>で見る。</p>
+<p class="pg"></p>
+<aside>2つのベクトルの向きの近さを、0から1の数値で出したものが類似度です。計算は、同じ位置の数値どうしを掛けて全部足すだけです。「打ち込んだ後」と「打設後」は文字としては一致しませんが、最も高い値になりました。これがキーワード検索との違いです。</aside>
+</section>
+<section id="demo-embed" data-transition="fade">
+<p class="eyebrow">実演 1</p>
+<h2>動かして確かめる: 埋め込みと類似度</h2>
+<div class="code table-gap">
+<p class="cm"># 1つの文をベクトルにし、4つの文の類似度を比べる</p>
+<p class="hl">npm run step1</p>
+<p class="cm"># 自分の文で試す(2つ以上並べる)</p>
+<p class="ln">npm run step1 -- "屋上の防水はアスファルト防水とする" "屋根からの雨漏りを防ぐ"</p>
+</div>
+<p class="label">見るところ</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">次元数</h3><p class="body">768 と表示される。先頭の6個の数値も見える。</p></div>
+<div class="card"><h3 class="ttl">類似度の表</h3><p class="body">A と B が 0.954 で最も高い。無関係な D でも 0.7 ある。</p></div>
+<div class="card"><h3 class="ttl">自分の文</h3><p class="body">「防水」と「雨漏り」のように、単語が違う文を比べる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>ターミナルに切り替えて npm run step1 を実行します。数秒で結果が出ます。時間があれば、会場から文を2つもらって比べます。API キーの設定が済んでいることを、発表前に npm run step0 で確かめておきます。</aside>
+</section>
+<section id="store" data-transition="fade">
+<p class="eyebrow">ステップ2 保存</p>
+<h2>チャンク1件を、テーブルの1行として保存する</h2>
+<p class="lead">「ベクトルDB」の中身は、この表です。SQLite の chunks テーブルに614行あります。</p>
+<table class="table-gap">
+<tr class="thead"><th style="width:17%">列</th><th style="width:21%">中身</th><th style="width:36%">1行あたりの大きさ</th><th>役割</th></tr>
+<tr><td>text</td><td>チャンクの文章</td><td>平均584文字、約1.4KB(34〜800文字)</td><td>LLM に読ませる</td></tr>
+<tr><td>emb</td><td>文章のベクトル</td><td>768次元、3,072バイト(約3KB)</td><td>質問と比べて探す</td></tr>
+<tr><td>path、location</td><td>ファイル名、ページ</td><td>約40バイト</td><td>出典を示す</td></tr>
+</table>
+<div class="cards">
+<div class="card"><p class="big">614行</p><p class="body">330ページ分のチャンク</p></div>
+<div class="card"><p class="big">0.9MB</p><p class="body">文章(text)の合計</p></div>
+<div class="card"><p class="big">1.9MB</p><p class="body">ベクトル(emb)の合計</p></div>
+<div class="card"><p class="big">3.2MB</p><p class="body">DBファイル全体</p></div>
+</div>
+<p class="pg"></p>
+<aside>特別なデータベースではなく、普通のテーブルに1チャンク1行で入れているだけです。文章よりベクトルのほうが大きく、1行あたり約2倍あります。ベクトルから元の文章は復元できないので、必ず対にして保存します。専用のベクトルDB製品も、保存しているものは同じです。違いは件数が増えたときの検索の速さで、社内文書の多くは SQLite の総当たりで間に合います。</aside>
+</section>
+<section id="search" data-transition="fade">
+<p class="eyebrow">ステップ3 検索</p>
+<h2>検索は総当たり。全件と比べて並べるだけ</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">1. 質問をベクトルに</p><p class="sd">Gemini を呼ぶ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">2. 全件を取り出す</p><p class="sd">表から614件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">3. 類似度を計算</p><p class="sd">1件ずつ掛けて足す</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">4. 高い順に並べる</p><p class="sd">上位5件を使う</p></div>
+</div>
+<div class="cards">
+<div class="card"><p class="tag">質問のベクトル化</p><p class="big">約500ミリ秒</p><p class="body">時間のほとんどは、Gemini の呼び出し。</p></div>
+<div class="card"><p class="tag">614件すべてとの比較</p><p class="big">約17ミリ秒</p><p class="body">索引も、特別な検索エンジンも使っていない。</p></div>
+</div>
+<p class="pg"></p>
+<aside>検索の処理は4行で書けます。コードは補足スライドにあります。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
+</section>
+<section id="caveat" data-transition="fade">
+<p class="eyebrow">ステップ3 検索の注意点</p>
+<h2>ベクトル検索の3つの癖</h2>
+<p class="lead">検索は「近い順に並べる」だけで、答えが載っているかは判断しません。</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">必ず何かを返す</h3><p class="body">「社員食堂の営業時間は」でも上位5件が返る。1位の類似度は 0.580。文書にある質問では 0.74 前後で、差は大きくない。</p></div>
+<div class="card"><h3 class="ttl">1位が正解とは限らない</h3><p class="body">「コンクリートの養生期間」では、本命の57ページは2位だった。だから上位5件をまとめて LLM に渡す。</p></div>
+<div class="card"><h3 class="ttl">番号の違いが苦手</h3><p class="body">「JIS A 5308」と「JIS A 5309」の類似度は 0.965。1文字違いの規格番号を区別しにくい。</p></div>
+</div>
+<p class="pg"></p>
+<aside>1つ目の癖があるので、文書にない質問に「記載がありません」と答えさせる役目は、あとで説明するプロンプトが担います。3つ目は、文字の一致で探すキーワード検索を組み合わせると改善できます。ハイブリッド検索と呼ばれる方法で、今回は扱っていません。</aside>
+</section>
+<section id="demo-search" data-transition="fade">
+<p class="eyebrow">実演 2</p>
+<h2>動かして確かめる: 検索</h2>
+<div class="code table-gap">
+<p class="cm"># 文書にある質問</p>
+<p class="hl">npm run step3 -- "埋戻しはどのくらいの厚さごとに締め固めるか"</p>
+<p class="cm"># 文書にない質問</p>
+<p class="ln">npm run step3 -- "社員食堂の営業時間は"</p>
+<p class="cm"># DB の中身を直接見る</p>
+<p class="ln">sqlite3 rag.db "SELECT id, location, substr(text, 1, 16), length(emb) FROM chunks LIMIT 5"</p>
+</div>
+<p class="label">見るところ</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">1位のページ</h3><p class="body">20ページ「3.2.3 埋戻し及び盛土」が1位に来る。</p></div>
+<div class="card"><h3 class="ttl">2つの時間</h3><p class="body">質問のベクトル化と、全件との比較が分けて表示される。</p></div>
+<div class="card"><h3 class="ttl">文書にない質問</h3><p class="body">無関係でも上位が返る。1位の類似度を比べる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>検索だけを動かします。この時点では LLM は回答していません。質問に近いチャンクを並べているだけです。最後の sqlite3 のコマンドで、表の中身をそのまま見せます。emb の長さが 3072 バイトで、768 個の数値を4バイトずつ並べたものだと分かります。npm run step2 は実行しないでください。取り込んだ内容が消えます。</aside>
+</section>
+<section id="ingest" data-transition="fade">
+<p class="eyebrow">ステップ4 取り込み</p>
+<h2>PDFを取り込む。ここで崩れが入る</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">テキスト抽出</p><p class="sd">330ページ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">フッター除去</p><p class="sd">全ページ共通の行</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">チャンク分割</p><p class="sd">614件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">ベクトル化</p><p class="sd">約32秒</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">保存</p><p class="sd">3.2MB</p></div>
+</div>
+<p class="label">PDF から取り出したテキストに起きること</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">行の途中で改行される</h3><p class="body">紙面の右端で折り返した位置に、改行が入る。</p></div>
+<div class="card"><h3 class="ttl">フッターが本文に混ざる</h3><p class="body">文書名とページ番号が、全ページの末尾に付く。</p></div>
+<div class="card card-warn"><h3 class="ttl">表は文字列になる</h3><p class="body">列の境目が失われる。複雑な表は大きく崩れる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>PDF は印刷用の形式で、段落や表という構造を持っていません。取り出せるのは、文字を読み順に並べたテキストです。ベクトル化の32秒は有料の枠での実測です。無料枠では1分あたりの上限があるため、計算上は約8分かかります。右下のオレンジのカードが、後半の失敗例につながります。</aside>
+</section>
+<section id="chunk" data-transition="fade">
+<p class="eyebrow">ステップ4 チャンク分割</p>
+<h2>チャンクの大きさは、当たりやすさと文脈の綱引き</h2>
+<table class="table-gap">
+<tr class="thead"><th style="width:16%">設定</th><th style="width:42%">小さくすると</th><th>大きくすると</th></tr>
+<tr><td>大きさ</td><td>話題が絞られ、検索で当たりやすい。条件やただし書きが切り離される</td><td>文脈が保たれる。話題が混ざり、類似度がぼやける</td></tr>
+<tr><td>重なり</td><td>境目で文が分断されやすい</td><td>境目の文が両方に入り、分断を防げる。件数が増える</td></tr>
+</table>
+<div class="cards">
+<div class="card"><p class="tag">今回の大きさ</p><h3 class="ttl">最大800文字</h3><p class="body">1つの項がおおむね収まる。</p></div>
+<div class="card"><p class="tag">今回の重なり</p><h3 class="ttl">最大100文字</h3><p class="body">隣のチャンクと同じ文を持つ。</p></div>
+<div class="card"><p class="tag">分ける単位</p><h3 class="ttl">ページごと</h3><p class="body">出典を「p.60」と示せる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>長い文章を1つのベクトルにすると、複数の話題が平均化されて、どの質問にもそこそこ近くなります。適度に分けると、質問との類似度がはっきり出ます。区切りは、段落、文末、行、句点、読点の順に試します。ライブラリの既定値は英語向けなので、日本語用に句読点を指定しています。</aside>
+</section>
+<section id="chunk-example" data-transition="fade">
+<p class="eyebrow">ステップ4 チャンク分割の実例</p>
+<h2>57ページは2つに分かれ、境目の3行が両方に入る</h2>
+<div class="cols table-gap">
+<div class="col">
+<p class="label">チャンクA(757文字)の末尾</p>
+<div class="code code-tight">
+<p class="ln">… (5) ひび割れ誘発目地の位置、形状及び寸法は、特記による。</p>
+<p class="hl">6.8.2 材料</p>
+<p class="hl">(1) せき板の材料は、特記による。特記がなければ、次による。</p>
+<p class="hl">(ｱ) コンクリート打放し仕上げの場合は、表 6.2.4 の表面の仕上り程度に見合ったものとする</p>
+</div>
+</div>
+<div class="col">
+<p class="label">チャンクB(434文字)の先頭</p>
+<div class="code code-tight">
+<p class="hl">6.8.2 材料</p>
+<p class="hl">(1) せき板の材料は、特記による。特記がなければ、次による。</p>
+<p class="hl">(ｱ) コンクリート打放し仕上げの場合は、表 6.2.4 の表面の仕上り程度に見合ったものとする</p>
+<p class="ln">。(ｲ) コンクリート打放し仕上げ以外の場合は、(2)(ｲ)又は …</p>
+</div>
+</div>
+</div>
+<div class="cards">
+<div class="card"><p class="big">89文字</p><p class="body">この例の重なり(オレンジの3行)。上限は100文字。</p></div>
+<div class="card"><p class="big">平均57文字</p><p class="body">同じページで隣り合う284組の実測。</p></div>
+<div class="card"><p class="big">50組は0文字</p><p class="body">行の単位で取るので、直前の行が100文字を超えると入らない。</p></div>
+</div>
+<p class="pg"></p>
+<aside>実際に保存されているチャンクです。オレンジの3行が、AとBの両方に入っています。「6.8.2 材料」という見出しと最初の項目が B の先頭にも付くので、B だけが検索で選ばれても、何の話かが分かります。重なりは文字数きっかりではなく、行や文の切れ目の単位で取られます。そのため100文字は上限で、実際の長さはばらつきます。</aside>
+</section>
+<section id="prompt" data-transition="fade">
+<p class="eyebrow">ステップ5 回答生成</p>
+<h2>LLM に渡しているのは、これがすべて</h2>
+<div class="cols">
+<div class="col-wide stack">
+<div class="part"><p class="tag">1. 指示(毎回同じ)</p><p class="txt">資料に書かれている内容だけを根拠にして答える。<br>書かれていないことは「資料には記載がありません。」とだけ答える。<br>根拠にした資料の番号を [1] のように付ける。</p></div>
+<div class="part"><p class="tag">2. 資料(検索で選ばれた上位5件)</p><p class="txt">[1] 出典: …shiyosho-r7.pdf p.20<br>3.2.3 埋戻し及び盛土 (1) 埋戻しに先立ち、…<br>[2] 出典: …shiyosho-r7.pdf p.305 …</p></div>
+<div class="part"><p class="tag">3. 質問</p><p class="txt">埋戻しは何mmごとに締め固めますか</p></div>
+</div>
+<div class="col stack">
+<div class="card"><p class="tag">回答</p><p class="quote">埋戻しは300mm程度ごとに締め固めます [1]。</p><p class="body">[1] は資料の番号。出典の20ページを開けば確かめられる。</p></div>
+<div class="card"><p class="tag">文書にない質問では</p><p class="quote">資料には記載がありません。</p><p class="body">指示の1行が効いている。消すと、LLM は自分の知識で答え始める。</p></div>
+</div>
+</div>
+<p class="pg"></p>
+<aside>LLM から見れば、資料を読んで質問に答える読解問題です。回答がおかしいときは、まず渡した資料の中身を見ます。答えが資料に入っていなければ検索か取り込みの問題で、入っているのに答えが違えば、LLM の読み取りか指示の問題です。指示は、実際に試しながら2回直しました。</aside>
+</section>
+<section id="context" data-transition="fade">
+<p class="eyebrow">ステップ5 LLM に渡す中身</p>
+<h2>システムプロンプトと、上位5件の全文を渡している</h2>
+<div class="cols">
+<div class="col-wide">
+<p class="label">システムプロンプト(毎回同じ。全文)</p>
+<div class="code code-tight">
+<p class="ln">あなたは建築工事の仕様書について質問に答えるアシスタントです。</p>
+<p class="ln">次のルールを守ってください。</p>
+<p class="ln">- 「資料」に書かれている内容だけを根拠にして答える。</p>
+<p class="hl">- 資料に書かれていないことは、推測で補わず、「資料には記載がありません。」とだけ答える。</p>
+<p class="ln">- 根拠にした資料の番号を、文末に [1] のように付ける。</p>
+<p class="ln">- 数値や条件は、資料の表記のまま引用する。</p>
+<p class="ln">- 簡潔に、日本語で答える。</p>
+<p class="ln">- 太字や箇条書きの記号(** や - など)は使わず、普通の文章で答える。</p>
+</div>
+</div>
+<div class="col">
+<p class="label">渡した5件(質問: 埋戻しは何mmごとに…)</p>
+<table>
+<tr class="thead"><th style="width:18%">番号</th><th style="width:24%">類似度</th><th style="width:24%">ページ</th><th>回答で</th></tr>
+<tr><td>[1]</td><td>0.740</td><td>p.20</td><td>使われた</td></tr>
+<tr><td>[2]</td><td>0.724</td><td>p.305</td><td>使われた</td></tr>
+<tr><td>[3]</td><td>0.721</td><td>p.322</td><td>使われず</td></tr>
+<tr><td>[4]</td><td>0.716</td><td>p.56</td><td>使われず</td></tr>
+<tr><td>[5]</td><td>0.714</td><td>p.309</td><td>使われず</td></tr>
+</table>
+<p class="note">5件とも全文をそのまま渡す。類似度での足切りも要約もしない。資料と質問で約3,600文字。</p>
+</div>
+</div>
+<p class="pg"></p>
+<aside>左が、LLM への指示の全文です。lib/rag.ts の1か所に書いてあり、コマンドラインと Web 画面の両方がこれを使います。オレンジの行が、文書にない質問に「記載がありません」と答えさせている指示です。右は、実際に渡した5件です。検索は近い順に5件を返すだけなので、関係の薄いものも混ざります。この質問では、回答に使われたのは1番と2番だけで、残りの3件は LLM が読んだうえで使いませんでした。類似度の数値とベクトルは LLM に渡していません。件数を増やすと取りこぼしは減りますが、プロンプトが長くなり、費用と時間が増えます。</aside>
+</section>
+<section id="demo-ask" data-transition="fade">
+<p class="eyebrow">実演 3</p>
+<h2>動かして確かめる: 回答生成</h2>
+<div class="code table-gap">
+<p class="cm"># 検索して答える。LLM に渡した文章もすべて表示する</p>
+<p class="hl">npm run step5 -- "埋戻しは何mmごとに締め固めますか" --show-prompt</p>
+<p class="cm"># 同じ質問を、検索なしで答えさせる</p>
+<p class="ln">npm run step5 -- "埋戻しは何mmごとに締め固めますか" --no-rag</p>
+<p class="cm"># 文書にない質問</p>
+<p class="ln">npm run step5 -- "社員食堂の営業時間は"</p>
+</div>
+<p class="label">見るところ</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">プロンプトの全文</h3><p class="body">指示、資料、質問の3つの部分が、そのまま見える。</p></div>
+<div class="card"><h3 class="ttl">検索なしとの違い</h3><p class="body">一般論の目安と、仕様書の規定の違いを比べる。</p></div>
+<div class="card"><h3 class="ttl">記載がないとき</h3><p class="body">「資料には記載がありません。」と答える。</p></div>
+</div>
+<p class="pg"></p>
+<aside>1つ目のコマンドは出力が長いので、指示、資料の1番、質問、回答の順にスクロールして見せます。回答の文面は毎回少し変わります。2つ目は検索を使わないので、仕様書の規定ではなく一般論が返ります。</aside>
+</section>
+<section id="statement" class="accent" data-transition="fade">
+<p class="eyebrow">ここからが本題</p>
+<h1 class="statement-title">回答の質は、<br>取り込みでほぼ決まる</h1>
+<p class="lead statement-sub">検索と回答生成をいくら工夫しても、<br>チャンクが崩れていれば正しく答えられない。</p>
+<p class="pg"></p>
+<aside>ここまでは、うまくいった例でした。次に、実際に起きた失敗を見せます。原因は検索でも LLM でもなく、取り込みにあります。</aside>
+</section>
+<section id="failure" data-transition="fade">
+<p class="eyebrow">失敗例</p>
+<h2>崩れた表を読み違える</h2>
+<p class="sent">質問: 普通ポルトランドセメントで気温15度以上のとき、スラブ下の支柱は何日で外せますか</p>
+<div class="cols table-gap">
+<div class="col">
+<p class="label">LLM に渡ったテキスト(60ページ)</p>
+<div class="code code-tight">
+<p class="ln">表 6.8.3 支柱の最小存置期間</p>
+<p class="ln">早強ポルトラ / ンドセメント</p>
+<p class="ln">普通ポルトラ / ンドセメント、…</p>
+<p class="hl">15℃以上 8 17</p>
+<p class="ln">28 285℃以上 12 25</p>
+<p class="ln">0℃以上 15 28</p>
+</div>
+</div>
+<div class="col">
+<p class="label">PDF の紙面にある表(スラブ下、日数)</p>
+<table>
+<tr class="thead"><th style="width:31%">平均気温</th><th style="width:21%">早強</th><th style="width:24%">普通など</th><th>中庸熱など</th></tr>
+<tr><td>15℃以上</td><td>8</td><td>17</td><td>28</td></tr>
+<tr><td>5℃以上</td><td>12</td><td>25</td><td>28</td></tr>
+<tr><td>0℃以上</td><td>15</td><td>28</td><td>28</td></tr>
+</table>
+</div>
+</div>
+<div class="cards">
+<div class="card card-warn"><p class="tag">RAG の回答(3回とも同じ)</p><p class="quote quote-last">「最小存置期間は8日です [1]」 誤り</p></div>
+<div class="card"><p class="tag">正しい値</p><p class="quote quote-last">17日。8日は早強ポルトランドセメントの値</p></div>
+</div>
+<p class="pg"></p>
+<aside>実演するなら、npm run step4 -- --show=60 で取り出したテキストを見せ、続けて npm run step5 でこの質問をします。左が、PDF から取り出して LLM に渡したテキストです。列の境目が失われ、「28 285℃以上」のように別のセルの数値がつながっています。LLM は行の最初の数値である8を取りました。正しい値は、PDF の中の文字の位置を調べて確かめました。支柱を早く外しすぎると事故につながる数値です。</aside>
+</section>
+<section id="lessons" data-transition="fade">
+<p class="eyebrow">失敗例から分かること</p>
+<h2>誤答も、正答と同じ見た目で出てくる</h2>
+<div class="cards table-gap">
+<div class="card"><h3 class="ttl">検索は成功している</h3><p class="body">正しいチャンクが1位で渡っている。原因は検索ではなく、取り込み時の表の崩れ。</p></div>
+<div class="card card-warn"><h3 class="ttl">回答だけでは気づけない</h3><p class="body">出典の番号が付き、文章も自然で、毎回同じ答えになる。</p></div>
+<div class="card"><h3 class="ttl">出典で確かめられる</h3><p class="body">「p.60」と示されるので、PDF を開けば誤りを見つけられる。</p></div>
+</div>
+<p class="lead">数値を扱う用途では、回答をそのまま使わず、<br>出典のページで確かめる運用にする。</p>
+<p class="pg"></p>
+<aside>RAG で出典を必ず表示するのは、このためです。対策としては、表を画像のまま LLM に読ませて文章に直してから取り込む方法や、表の構造を保って抽出できる道具を使う方法があります。どちらも取り込みの工夫で、今回は扱っていません。</aside>
+</section>
+<section id="web" data-transition="fade">
+<p class="eyebrow">ステップ6 Web画面</p>
+<h2>同じ部品を、ブラウザから呼ぶ</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">ブラウザ</p><p class="sd">質問を送り、結果を表示する</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">サーバー(自分のPCの中)</p><p class="sd">検索とプロンプトの組み立て</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">Gemini</p><p class="sd">ベクトル化と回答の生成</p></div>
+</div>
+<div class="cards">
+<div class="card"><h3 class="ttl">サーバーを分ける理由</h3><p class="body">APIキーをブラウザに置くと、誰でも取り出せる。キーとDBはサーバーだけが持つ。</p></div>
+<div class="card"><h3 class="ttl">回答はできた分から届く</h3><p class="body">約0.5秒で検索結果、約1.3秒から回答が少しずつ届く。待つ間に、選ばれた資料を読める。</p></div>
+<div class="card"><h3 class="ttl">根拠を画面で確かめる</h3><p class="body">資料の番号、類似度、ページを表示する。行を押すと、チャンクの全文が開く。</p></div>
+</div>
+<p class="pg"></p>
+<aside>ここで実演します。ターミナルで npm run dev を実行し、ブラウザで localhost:3000 を開きます。質問の例は3つ。「埋戻しは何mmごとに締め固めますか」で通常の回答、「社員食堂の営業時間は」で文書にない質問、支柱の存置期間の質問で失敗例を見せ、資料の1番を開いて崩れた表を確かめます。検索とプロンプトの処理は、コマンドラインのときと同じ関数を呼んでいます。</aside>
+</section>
+<section id="limits" data-transition="fade">
+<p class="eyebrow">この先</p>
+<h2>実用にするなら、足すもの</h2>
+<table>
+<tr class="thead"><th style="width:26%">やっていないこと</th><th style="width:34%">現在の動き</th><th>実用にするなら</th></tr>
+<tr><td>会話の流れ</td><td>1問ごとに独立して答える</td><td>会話から検索用の質問を作り直す</td></tr>
+<tr><td>表や図の取り込み</td><td>文字列として取り出す</td><td>構造を保って抽出する</td></tr>
+<tr><td>規格番号の検索</td><td>ベクトル検索だけ</td><td>キーワード検索を組み合わせる</td></tr>
+<tr><td>ログインと閲覧権限</td><td>画面を開ければ誰でも使える</td><td>認証を入れ、権限を検索に反映する</td></tr>
+<tr><td>質問と回答の記録</td><td>画面を閉じると消える</td><td>保存し、答えられなかった質問を見直す</td></tr>
+<tr><td>PDF 以外の文書</td><td>テキスト入りの PDF だけ</td><td>Excel、Word、図面は形式ごとに設計する</td></tr>
+</table>
+<p class="pg"></p>
+<aside>今回は、仕組みが見える最小限にしています。実際の社内システムにするときに検討する点を並べました。どれも、今日見た部品のどこかに足す形になります。取り込みに関わる項目が多いことに注目してください。</aside>
+</section>
+<section id="summary" class="dark" data-transition="fade">
+<p class="eyebrow">まとめ</p>
+<h2>RAG は、小さな部品の組み合わせ</h2>
+<div class="cards table-gap">
+<div class="card card-dark"><p class="tag">1</p><h3 class="ttl">ベクトルDBは<br>普通のテーブルで作れる</h3><p class="body">文章、ベクトル、出典を並べて保存する。</p></div>
+<div class="card card-dark"><p class="tag">2</p><h3 class="ttl">検索は掛け算と足し算</h3><p class="body">全件と比べて、近い順に上位を取る。</p></div>
+<div class="card card-dark"><p class="tag">3</p><h3 class="ttl">回答の質は取り込み次第</h3><p class="body">出典を示し、原文で確かめられるようにする。</p></div>
+</div>
+<p class="lead">コードと解説資料は、ステップ0から6まで順に動かせる形で残しています。</p>
+<p class="small">解説資料: docs/00〜06 ・ コマンドライン: npm run step1〜step5 ・ Web 画面: npm run dev<br>題材: 国土交通省「公共建築工事標準仕様書(建築工事編)令和7年版」</p>
+<p class="pg"></p>
+<aside>最初の3つをもう一度示します。手元で動かしたい人は、解説資料のステップ0から進めてください。必要なものは Node.js と Gemini の API キーだけです。質問を受け付けます。</aside>
+</section>
+<section id="appx-code" data-transition="fade">
+<p class="eyebrow">補足(エンジニア向け)</p>
+<h2>検索のコードは、これだけ</h2>
+<div class="code">
+<p class="cm">// 1. 質問をベクトルにする</p>
+<p class="ln">const queryVector = await embedText(query, "RETRIEVAL_QUERY");</p>
+<p class="cm">// 2. 保存してある全チャンクを取り出す</p>
+<p class="ln">const chunks = selectAllChunks(db);</p>
+<p class="cm">// 3. 質問と各チャンクの内積を計算する</p>
+<p class="ln">const scored = chunks.map((chunk) =&gt; ({</p>
+<p class="ln">&#160;&#160;...chunk,</p>
+<p class="hl">&#160;&#160;score: dot(queryVector, chunk.embedding),</p>
+<p class="ln">}));</p>
+<p class="cm">// 4. 類似度の高い順に並べる</p>
+<p class="ln">return scored.sort((a, b) =&gt; b.score - a.score);</p>
+</div>
+<p class="note">ベクトルは長さ1に正規化して保存しているので、内積がそのままコサイン類似度になる。</p>
+<p class="pg"></p>
+<aside>lib/search.ts の中心部分です。dot は、同じ位置の数値を掛けて足す数行の関数です。768次元に縮めて受け取ったベクトルは長さが1でないので、保存前に正規化しています。質問と文書では、埋め込みの用途の指定を変えています。</aside>
+</section>
+<section id="appx-stack" data-transition="fade">
+<p class="eyebrow">補足(エンジニア向け)</p>
+<h2>使ったもの</h2>
+<table>
+<tr class="thead"><th style="width:30%">役割</th><th>使ったもの</th></tr>
+<tr><td>実行環境</td><td>Node.js 24、TypeScript</td></tr>
+<tr><td>回答生成と埋め込み</td><td>Google Gemini(AI SDK の @ai-sdk/google 経由)</td></tr>
+<tr><td>PDF のテキスト抽出</td><td>unpdf</td></tr>
+<tr><td>チャンク分割</td><td>@langchain/textsplitters</td></tr>
+<tr><td>保存</td><td>SQLite(Node.js 標準の node:sqlite)。ベクトルは BLOB</td></tr>
+<tr><td>類似度の計算</td><td>自前の JavaScript。拡張や索引は使わない</td></tr>
+<tr><td>Web 画面</td><td>Next.js、AI SDK の useChat と streamText</td></tr>
+</table>
+<p class="note">ローカルPCだけで動く。デプロイもログインもない。</p>
+<p class="pg"></p>
+<aside>ベクトルDBの専用製品やフレームワークは使っていません。保存は Node.js の標準機能だけで、追加したライブラリは PDF の抽出、チャンク分割、AI SDK、Next.js です。</aside>
+</section>
+</div>
+<div id="notes"></div>
+<div id="help">← → で移動 ・ N で発表者メモ ・ F で全画面</div>
+<script>
+const sections = [...document.querySelectorAll('#stage > section')];
+const stage = document.getElementById('stage');
+const notes = document.getElementById('notes');
+let index = 0;
+
+function fit() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+}
+
+function show(n) {
+  index = Math.max(0, Math.min(sections.length - 1, n));
+  sections.forEach((s, i) => s.classList.toggle('active', i === index));
+  const aside = sections[index].querySelector('aside');
+  notes.textContent = (index + 1) + ' / ' + sections.length + '  ' + (aside ? aside.textContent : '');
+  history.replaceState(null, '', '#' + (index + 1));
+}
+
+addEventListener('resize', fit);
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) show(index + 1);
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) show(index - 1);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(sections.length - 1);
+  else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('show');
+  else if (e.key === 'f' || e.key === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } else return;
+  e.preventDefault();
+});
+stage.addEventListener('click', (e) => show(index + (e.clientX < innerWidth / 3 ? -1 : 1)));
+
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+setTimeout(() => document.getElementById('help').remove(), 6000);
+</script>
+</body>
+</html>

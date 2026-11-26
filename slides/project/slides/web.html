@@ -1,0 +1,18 @@
+<section id="web" data-transition="fade">
+<p class="eyebrow">ステップ6 Web画面</p>
+<h2>同じ部品を、ブラウザから呼ぶ</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">ブラウザ</p><p class="sd">質問を送り、結果を表示する</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">サーバー(自分のPCの中)</p><p class="sd">検索とプロンプトの組み立て</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">Gemini</p><p class="sd">ベクトル化と回答の生成</p></div>
+</div>
+<div class="cards">
+<div class="card"><h3 class="ttl">サーバーを分ける理由</h3><p class="body">APIキーをブラウザに置くと、誰でも取り出せる。キーとDBはサーバーだけが持つ。</p></div>
+<div class="card"><h3 class="ttl">回答はできた分から届く</h3><p class="body">約0.5秒で検索結果、約1.3秒から回答が少しずつ届く。待つ間に、選ばれた資料を読める。</p></div>
+<div class="card"><h3 class="ttl">根拠を画面で確かめる</h3><p class="body">資料の番号、類似度、ページを表示する。行を押すと、チャンクの全文が開く。</p></div>
+</div>
+<p class="pg"></p>
+<aside>ここで実演します。ターミナルで npm run dev を実行し、ブラウザで localhost:3000 を開きます。質問の例は3つ。「埋戻しは何mmごとに締め固めますか」で通常の回答、「社員食堂の営業時間は」で文書にない質問、支柱の存置期間の質問で失敗例を見せ、資料の1番を開いて崩れた表を確かめます。検索とプロンプトの処理は、コマンドラインのときと同じ関数を呼んでいます。</aside>
+</section>

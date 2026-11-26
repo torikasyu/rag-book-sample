@@ -1,0 +1,19 @@
+<section id="store" data-transition="fade">
+<p class="eyebrow">ステップ2 保存</p>
+<h2>チャンク1件を、テーブルの1行として保存する</h2>
+<p class="lead">「ベクトルDB」の中身は、この表です。SQLite の chunks テーブルに614行あります。</p>
+<table class="table-gap">
+<tr class="thead"><th style="width:17%">列</th><th style="width:21%">中身</th><th style="width:36%">1行あたりの大きさ</th><th>役割</th></tr>
+<tr><td>text</td><td>チャンクの文章</td><td>平均584文字、約1.4KB(34〜800文字)</td><td>LLM に読ませる</td></tr>
+<tr><td>emb</td><td>文章のベクトル</td><td>768次元、3,072バイト(約3KB)</td><td>質問と比べて探す</td></tr>
+<tr><td>path、location</td><td>ファイル名、ページ</td><td>約40バイト</td><td>出典を示す</td></tr>
+</table>
+<div class="cards">
+<div class="card"><p class="big">614行</p><p class="body">330ページ分のチャンク</p></div>
+<div class="card"><p class="big">0.9MB</p><p class="body">文章(text)の合計</p></div>
+<div class="card"><p class="big">1.9MB</p><p class="body">ベクトル(emb)の合計</p></div>
+<div class="card"><p class="big">3.2MB</p><p class="body">DBファイル全体</p></div>
+</div>
+<p class="pg"></p>
+<aside>特別なデータベースではなく、普通のテーブルに1チャンク1行で入れているだけです。文章よりベクトルのほうが大きく、1行あたり約2倍あります。ベクトルから元の文章は復元できないので、必ず対にして保存します。専用のベクトルDB製品も、保存しているものは同じです。違いは件数が増えたときの検索の速さで、社内文書の多くは SQLite の総当たりで間に合います。</aside>
+</section>

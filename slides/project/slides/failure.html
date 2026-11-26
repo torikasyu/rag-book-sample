@@ -1,0 +1,33 @@
+<section id="failure" data-transition="fade">
+<p class="eyebrow">失敗例</p>
+<h2>崩れた表を読み違える</h2>
+<p class="sent">質問: 普通ポルトランドセメントで気温15度以上のとき、スラブ下の支柱は何日で外せますか</p>
+<div class="cols table-gap">
+<div class="col">
+<p class="label">LLM に渡ったテキスト(60ページ)</p>
+<div class="code code-tight">
+<p class="ln">表 6.8.3 支柱の最小存置期間</p>
+<p class="ln">早強ポルトラ / ンドセメント</p>
+<p class="ln">普通ポルトラ / ンドセメント、…</p>
+<p class="hl">15℃以上 8 17</p>
+<p class="ln">28 285℃以上 12 25</p>
+<p class="ln">0℃以上 15 28</p>
+</div>
+</div>
+<div class="col">
+<p class="label">PDF の紙面にある表(スラブ下、日数)</p>
+<table>
+<tr class="thead"><th style="width:31%">平均気温</th><th style="width:21%">早強</th><th style="width:24%">普通など</th><th>中庸熱など</th></tr>
+<tr><td>15℃以上</td><td>8</td><td>17</td><td>28</td></tr>
+<tr><td>5℃以上</td><td>12</td><td>25</td><td>28</td></tr>
+<tr><td>0℃以上</td><td>15</td><td>28</td><td>28</td></tr>
+</table>
+</div>
+</div>
+<div class="cards">
+<div class="card card-warn"><p class="tag">RAG の回答(3回とも同じ)</p><p class="quote quote-last">「最小存置期間は8日です [1]」 誤り</p></div>
+<div class="card"><p class="tag">正しい値</p><p class="quote quote-last">17日。8日は早強ポルトランドセメントの値</p></div>
+</div>
+<p class="pg"></p>
+<aside>実演するなら、npm run step4 -- --show=60 で取り出したテキストを見せ、続けて npm run step5 でこの質問をします。左が、PDF から取り出して LLM に渡したテキストです。列の境目が失われ、「28 285℃以上」のように別のセルの数値がつながっています。LLM は行の最初の数値である8を取りました。正しい値は、PDF の中の文字の位置を調べて確かめました。支柱を早く外しすぎると事故につながる数値です。</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="search" data-transition="fade">
+<p class="eyebrow">ステップ3 検索</p>
+<h2>検索は総当たり。全件と比べて並べるだけ</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">1. 質問をベクトルに</p><p class="sd">Gemini を呼ぶ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">2. 全件を取り出す</p><p class="sd">表から614件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">3. 類似度を計算</p><p class="sd">1件ずつ掛けて足す</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">4. 高い順に並べる</p><p class="sd">上位5件を使う</p></div>
+</div>
+<div class="cards">
+<div class="card"><p class="tag">質問のベクトル化</p><p class="big">約500ミリ秒</p><p class="body">時間のほとんどは、Gemini の呼び出し。</p></div>
+<div class="card"><p class="tag">614件すべてとの比較</p><p class="big">約17ミリ秒</p><p class="body">索引も、特別な検索エンジンも使っていない。</p></div>
+</div>
+<p class="pg"></p>
+<aside>検索の処理は4行で書けます。コードは補足スライドにあります。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
+</section>

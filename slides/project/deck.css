@@ -1,0 +1,85 @@
+body { font-family: 'Noto Sans JP', Arial, sans-serif; color: #3D4A5C; font-size: 30px; }
+
+section { padding: 128px 128px 160px; background: #FAF9F5; counter-increment: page; }
+
+h1 { font-size: 112px; font-weight: 700; line-height: 1.2; color: #FAF9F5; }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.25; color: #14213D; margin-bottom: 40px; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.35; color: #14213D; }
+p { font-size: 30px; line-height: 1.6; }
+
+.eyebrow { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; letter-spacing: 2px; margin-bottom: 12px; }
+.lead { font-size: 36px; line-height: 1.6; color: #14213D; margin-bottom: 40px; }
+.small { font-size: 24px; line-height: 1.6; color: #5F6B7C; }
+.note { font-size: 28px; line-height: 1.6; margin-top: 36px; }
+.label { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; margin-bottom: 12px; }
+.warn { color: #B5531A; }
+
+.pg { position: absolute; right: 128px; bottom: 64px; width: 160px; text-align: right; font-size: 24px; line-height: 1.2; color: #5F6B7C; }
+.pg::after { content: counter(page); }
+
+/* 暗い背景のスライド */
+.dark { background: #14213D; color: #C9D3E2; }
+.dark h2 { color: #FAF9F5; }
+.dark .eyebrow { color: #8DB4F0; }
+.dark .lead { color: #FAF9F5; }
+.dark .small { color: #9AA7BA; }
+.dark .pg { color: #9AA7BA; }
+.cover-title { margin-top: 140px; }
+.cover-sub { margin-top: 48px; margin-bottom: 0; }
+.cover-foot { position: absolute; left: 128px; bottom: 128px; width: 1200px; }
+
+/* 強調のスライド */
+.accent { background: #1F5FBF; color: #FAF9F5; }
+.accent .eyebrow { color: #D6E4FA; }
+.accent .lead { color: #FAF9F5; }
+.accent .pg { color: #D6E4FA; }
+.statement-title { margin-top: 150px; }
+.statement-sub { margin-top: 56px; margin-bottom: 0; }
+
+/* カード */
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #FFFFFF; border: 2px solid #DDE2EA; border-radius: 16px; padding: 36px 36px 40px; }
+.card .ttl { margin-bottom: 12px; }
+.card .body { font-size: 28px; line-height: 1.6; }
+.card .tag { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; margin-bottom: 8px; }
+.card .big { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 80px; font-weight: 700; line-height: 1.2; color: #1F5FBF; }
+.card .quote { font-size: 32px; font-weight: 500; line-height: 1.6; color: #14213D; margin-bottom: 16px; }
+.card-warn { background: #FFF6EE; border-color: #E0A070; }
+.card-warn .tag { color: #B5531A; }
+.card-warn .big { color: #B5531A; }
+.card-dark { background: #1E2D50; border-color: #3A4C78; }
+.card-dark .ttl { color: #FAF9F5; }
+.card-dark .body { color: #C9D3E2; }
+.card-dark .tag { color: #8DB4F0; }
+
+/* 流れ図 */
+.lane { margin-bottom: 36px; }
+.flow { display: flex; align-items: center; gap: 16px; }
+.step { flex: 1; background: #FFFFFF; border: 2px solid #C9D3E2; border-radius: 12px; padding: 20px 12px; }
+.step .st { font-size: 28px; font-weight: 700; line-height: 1.4; color: #14213D; text-align: center; }
+.step .sd { font-size: 24px; line-height: 1.4; color: #5F6B7C; text-align: center; }
+.step-key { background: #E8F0FC; border-color: #1F5FBF; }
+
+/* 2段組み */
+.cols { display: flex; gap: 48px; }
+.col { flex: 1; }
+.col-wide { flex: 1.3; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.sent { font-size: 28px; line-height: 1.6; margin-bottom: 16px; }
+
+/* コードと、取り出したテキスト */
+.code { background: #14213D; border-radius: 16px; padding: 32px 40px; }
+.code .ln { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 24px; line-height: 1.7; color: #E6ECF5; }
+.code .cm { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 24px; line-height: 1.7; color: #8DB4F0; }
+.code .hl { font-family: 'JetBrains Mono', 'Noto Sans JP', monospace; font-size: 24px; font-weight: 700; line-height: 1.7; color: #FFC98A; }
+.part { background: #FFFFFF; border: 2px solid #DDE2EA; border-radius: 12px; padding: 20px 28px 24px; }
+.part .tag { font-size: 24px; font-weight: 700; line-height: 1.5; color: #1F5FBF; margin-bottom: 4px; }
+.part .txt { font-size: 24px; line-height: 1.6; color: #3D4A5C; }
+
+/* 表 */
+table { width: 100%; font-size: 28px; color: #3D4A5C; }
+.thead { background: #E8F0FC; }
+.table-gap { margin-bottom: 40px; }
+
+.code-tight { padding: 24px 40px; }
+.card .quote-last { margin-bottom: 0; }

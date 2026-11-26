@@ -1,0 +1,35 @@
+<section id="overview" data-transition="fade">
+<p class="eyebrow">全体像</p>
+<h2>RAG は2つの流れでできている</h2>
+<div class="lane">
+<p class="label">取り込み(事前に1回)</p>
+<div class="flow">
+<div class="step"><p class="st">PDF</p><p class="sd">330ページ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">テキスト抽出</p><p class="sd">ページごと</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">チャンク分割</p><p class="sd">最大800文字</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">ベクトル化</p><p class="sd">768次元</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">保存</p><p class="sd">SQLite の表</p></div>
+</div>
+</div>
+<div class="lane">
+<p class="label">質問応答(質問のたび)</p>
+<div class="flow">
+<div class="step"><p class="st">質問</p><p class="sd">利用者が入力</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">ベクトル化</p><p class="sd">同じモデルで</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">検索</p><p class="sd">近い上位5件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">プロンプト</p><p class="sd">指示+資料+質問</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">回答</p><p class="sd">出典つき</p></div>
+</div>
+</div>
+<p class="note">検索は、保存した表を読んで行います。この箱を、ステップ1から6で1つずつ作りました。</p>
+<p class="pg"></p>
+<aside>上が取り込みで、文書が変わったときだけ行います。下が質問応答で、質問のたびに動きます。2つをつなぐのが、青い箱の「保存」と「検索」です。以降のスライドは、この箱を左から順に説明します。</aside>
+</section>

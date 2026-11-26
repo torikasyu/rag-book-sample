@@ -1,0 +1,17 @@
+<section id="embed" data-transition="fade">
+<p class="eyebrow">ステップ1 埋め込み</p>
+<h2>文章は、768次元のベクトルになる</h2>
+<div class="code table-gap">
+<p class="cm">文章</p>
+<p class="ln">コンクリートを打ち込んだ後は、湿潤状態を保って養生する。</p>
+<p class="cm">埋め込みモデル(gemini-embedding-001)に渡すと</p>
+<p class="hl">[-0.0168, 0.0131, 0.0059, -0.0626, 0.0028, -0.0170, … ] 768個</p>
+</div>
+<div class="cards">
+<div class="card"><h3 class="ttl">長さによらず768次元</h3><p class="body">1文でも1ページでも、768個の数値の並びになる。</p></div>
+<div class="card"><h3 class="ttl">全体の向きが意味</h3><p class="body">1つ1つの数値に意味はない。768個全体で文の意味を表す。</p></div>
+<div class="card"><h3 class="ttl">同じ文なら同じ数値</h3><p class="body">同じモデルに同じ文を渡すと、同じベクトルが返る。</p></div>
+</div>
+<p class="pg"></p>
+<aside>この数値の並びをベクトル、変換することを埋め込みと呼びます。768という数は設定値で、今回使ったモデルで選べる大きさの1つです。中身の数値を読む必要はなく、「文の意味が数値になった」と捉えれば十分です。</aside>
+</section>

@@ -1,0 +1,12 @@
+<section id="caveat" data-transition="fade">
+<p class="eyebrow">ステップ3 検索の注意点</p>
+<h2>ベクトル検索の3つの癖</h2>
+<p class="lead">検索は「近い順に並べる」だけで、答えが載っているかは判断しません。</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">必ず何かを返す</h3><p class="body">「社員食堂の営業時間は」でも上位5件が返る。1位の類似度は 0.580。文書にある質問では 0.74 前後で、差は大きくない。</p></div>
+<div class="card"><h3 class="ttl">1位が正解とは限らない</h3><p class="body">「コンクリートの養生期間」では、本命の57ページは2位だった。だから上位5件をまとめて LLM に渡す。</p></div>
+<div class="card"><h3 class="ttl">番号の違いが苦手</h3><p class="body">「JIS A 5308」と「JIS A 5309」の類似度は 0.965。1文字違いの規格番号を区別しにくい。</p></div>
+</div>
+<p class="pg"></p>
+<aside>1つ目の癖があるので、文書にない質問に「記載がありません」と答えさせる役目は、あとで説明するプロンプトが担います。3つ目は、文字の一致で探すキーワード検索を組み合わせると改善できます。ハイブリッド検索と呼ばれる方法で、今回は扱っていません。</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="similarity" data-transition="fade">
+<p class="eyebrow">ステップ1 類似度</p>
+<h2>意味が近い文は、数値も近い</h2>
+<div class="cols">
+<div class="col">
+<p class="sent"><b>A</b> コンクリートを打ち込んだ後は、湿潤状態を保って養生する。</p>
+<p class="sent"><b>B</b> 打設後のコンクリートは、乾燥しないよう水分を与え続ける。</p>
+<p class="sent"><b>C</b> 鉄筋の継手は、重ね継手又はガス圧接とする。</p>
+<p class="sent"><b>D</b> 今日の昼食はカレーライスにした。</p>
+</div>
+<div class="col">
+<table>
+<tr class="thead"><th style="width:22%">組</th><th style="width:22%">類似度</th><th>関係</th></tr>
+<tr><td>A と B</td><td>0.954</td><td>同じ内容を別の言葉で</td></tr>
+<tr><td>A と C</td><td>0.798</td><td>同じ建築の話、内容は別</td></tr>
+<tr><td>A と D</td><td>0.700</td><td>無関係</td></tr>
+</table>
+</div>
+</div>
+<p class="note">A と B に共通する単語は「コンクリート」だけ。文字ではなく意味で比べている。<br>無関係でも 0.7 あるので、値そのものではなく<b>順位</b>で見る。</p>
+<p class="pg"></p>
+<aside>2つのベクトルの向きの近さを、0から1の数値で出したものが類似度です。計算は、同じ位置の数値どうしを掛けて全部足すだけです。「打ち込んだ後」と「打設後」は文字としては一致しませんが、最も高い値になりました。これがキーワード検索との違いです。</aside>
+</section>

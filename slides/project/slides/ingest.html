@@ -1,0 +1,23 @@
+<section id="ingest" data-transition="fade">
+<p class="eyebrow">ステップ4 取り込み</p>
+<h2>PDFを取り込む。ここで崩れが入る</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">テキスト抽出</p><p class="sd">330ページ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">フッター除去</p><p class="sd">全ページ共通の行</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">チャンク分割</p><p class="sd">614件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">ベクトル化</p><p class="sd">約32秒</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">保存</p><p class="sd">3.2MB</p></div>
+</div>
+<p class="label">PDF から取り出したテキストに起きること</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">行の途中で改行される</h3><p class="body">紙面の右端で折り返した位置に、改行が入る。</p></div>
+<div class="card"><h3 class="ttl">フッターが本文に混ざる</h3><p class="body">文書名とページ番号が、全ページの末尾に付く。</p></div>
+<div class="card card-warn"><h3 class="ttl">表は文字列になる</h3><p class="body">列の境目が失われる。複雑な表は大きく崩れる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>PDF は印刷用の形式で、段落や表という構造を持っていません。取り出せるのは、文字を読み順に並べたテキストです。ベクトル化の32秒は有料の枠での実測です。無料枠では1分あたりの上限があるため、計算上は約8分かかります。右下のオレンジのカードが、後半の失敗例につながります。</aside>
+</section>

@@ -1,0 +1,20 @@
+<section id="demo-search" data-transition="fade">
+<p class="eyebrow">実演 2</p>
+<h2>動かして確かめる: 検索</h2>
+<div class="code table-gap">
+<p class="cm"># 文書にある質問</p>
+<p class="hl">npm run step3 -- "埋戻しはどのくらいの厚さごとに締め固めるか"</p>
+<p class="cm"># 文書にない質問</p>
+<p class="ln">npm run step3 -- "社員食堂の営業時間は"</p>
+<p class="cm"># DB の中身を直接見る</p>
+<p class="ln">sqlite3 rag.db "SELECT id, location, substr(text, 1, 16), length(emb) FROM chunks LIMIT 5"</p>
+</div>
+<p class="label">見るところ</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">1位のページ</h3><p class="body">20ページ「3.2.3 埋戻し及び盛土」が1位に来る。</p></div>
+<div class="card"><h3 class="ttl">2つの時間</h3><p class="body">質問のベクトル化と、全件との比較が分けて表示される。</p></div>
+<div class="card"><h3 class="ttl">文書にない質問</h3><p class="body">無関係でも上位が返る。1位の類似度を比べる。</p></div>
+</div>
+<p class="pg"></p>
+<aside>検索だけを動かします。この時点では LLM は回答していません。質問に近いチャンクを並べているだけです。最後の sqlite3 のコマンドで、表の中身をそのまま見せます。emb の長さが 3072 バイトで、768 個の数値を4バイトずつ並べたものだと分かります。npm run step2 は実行しないでください。取り込んだ内容が消えます。</aside>
+</section>

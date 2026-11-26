@@ -1,0 +1,17 @@
+<section id="prompt" data-transition="fade">
+<p class="eyebrow">ステップ5 回答生成</p>
+<h2>LLM に渡しているのは、これがすべて</h2>
+<div class="cols">
+<div class="col-wide stack">
+<div class="part"><p class="tag">1. 指示(毎回同じ)</p><p class="txt">資料に書かれている内容だけを根拠にして答える。<br>書かれていないことは「資料には記載がありません。」とだけ答える。<br>根拠にした資料の番号を [1] のように付ける。</p></div>
+<div class="part"><p class="tag">2. 資料(検索で選ばれた上位5件)</p><p class="txt">[1] 出典: …shiyosho-r7.pdf p.20<br>3.2.3 埋戻し及び盛土 (1) 埋戻しに先立ち、…<br>[2] 出典: …shiyosho-r7.pdf p.305 …</p></div>
+<div class="part"><p class="tag">3. 質問</p><p class="txt">埋戻しは何mmごとに締め固めますか</p></div>
+</div>
+<div class="col stack">
+<div class="card"><p class="tag">回答</p><p class="quote">埋戻しは300mm程度ごとに締め固めます [1]。</p><p class="body">[1] は資料の番号。出典の20ページを開けば確かめられる。</p></div>
+<div class="card"><p class="tag">文書にない質問では</p><p class="quote">資料には記載がありません。</p><p class="body">指示の1行が効いている。消すと、LLM は自分の知識で答え始める。</p></div>
+</div>
+</div>
+<p class="pg"></p>
+<aside>LLM から見れば、資料を読んで質問に答える読解問題です。回答がおかしいときは、まず渡した資料の中身を見ます。答えが資料に入っていなければ検索か取り込みの問題で、入っているのに答えが違えば、LLM の読み取りか指示の問題です。指示は、実際に試しながら2回直しました。</aside>
+</section>
