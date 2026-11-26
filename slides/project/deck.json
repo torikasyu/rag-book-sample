@@ -1,1 +1,74 @@
-{"v":5,"createdOnFiles":{"v":1,"at":"2026-11-25T09:00:00Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"RAGを部品から組み立てる","cover":"cover","order":["cover","takeaways","why","overview","vectors","embed","similarity","demo-embed","store","search","caveat","demo-search","ingest","chunk","chunk-example","prompt","context","demo-ask","statement","failure","lessons","web","limits","summary","appx-code","appx-stack"],"sections":{"s1":{"description":"RAG とは何か、なぜ必要か、全体の流れ","start":"cover"},"s2":{"description":"埋め込み、保存、検索の仕組みと、ベクトル検索の癖","start":"vectors"},"s3":{"description":"PDF の取り込み、チャンク分割、プロンプトの組み立て","start":"ingest"},"s4":{"description":"崩れた表を読み違える失敗例と、そこから分かること","start":"statement"},"s5":{"description":"Web 画面、実用にするときに足すもの、まとめ","start":"web"},"s6":{"description":"エンジニア向けの補足(コードと構成)","start":"appx-code"}},"faces":{"noto-sans-jp":{"family":"Noto Sans JP","href":"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap"},"jetbrains-mono":{"family":"JetBrains Mono","href":"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap"}},"designSystems":[]}
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-11-25T09:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap"
+    },
+    "noto-sans-jp": {
+      "family": "Noto Sans JP",
+      "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "why",
+    "overview",
+    "vectors",
+    "embed",
+    "similarity",
+    "demo-embed",
+    "store",
+    "search",
+    "appx-code",
+    "tasktype",
+    "caveat",
+    "demo-search",
+    "ingest",
+    "chunk",
+    "chunk-example",
+    "prompt",
+    "context",
+    "demo-ask",
+    "failure",
+    "limits",
+    "summary"
+  ],
+  "sections": {
+    "s1": {
+      "description": "RAG とは何か、なぜ必要か、全体の流れ",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "埋め込み、保存、検索の仕組みと、ベクトル検索の癖",
+      "start": "vectors"
+    },
+    "s3": {
+      "description": "PDF の取り込み、チャンク分割、プロンプトの組み立て",
+      "start": "ingest"
+    },
+    "s4": {
+      "description": "崩れた表を読み違える失敗例と、そこから分かること",
+      "start": "failure"
+    },
+    "s5": {
+      "description": "精度を上げる方法、まとめ",
+      "start": "limits"
+    }
+  },
+  "title": "RAGを部品から組み立てる"
+}

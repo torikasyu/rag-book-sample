@@ -1,5 +1,5 @@
 <section id="appx-code" data-transition="fade">
-<p class="eyebrow">補足(エンジニア向け)</p>
+<p class="eyebrow">ステップ3 検索のコード</p>
 <h2>検索のコードは、これだけ</h2>
 <div class="code">
 <p class="cm">// 1. 質問をベクトルにする</p>
@@ -16,5 +16,5 @@
 </div>
 <p class="note">ベクトルは長さ1に正規化して保存しているので、内積がそのままコサイン類似度になる。</p>
 <p class="pg"></p>
-<aside>lib/search.ts の中心部分です。dot は、同じ位置の数値を掛けて足す数行の関数です。768次元に縮めて受け取ったベクトルは長さが1でないので、保存前に正規化しています。質問と文書では、埋め込みの用途の指定を変えています。</aside>
+<aside>lib/search.ts の中心部分です。dot は、同じ位置の数値を掛けて足す数行の関数です。768次元に縮めて受け取ったベクトルは長さが1でないので、保存前に正規化しています。1行目の RETRIEVAL_QUERY は、埋め込みの用途の指定です。次のスライドで説明します。</aside>
 </section>

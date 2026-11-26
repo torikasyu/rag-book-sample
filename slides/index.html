@@ -120,23 +120,11 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <h1 class="cover-title">RAGを部品から<br>組み立てる</h1>
 <p class="lead cover-sub">ドキュメントをデータソースとして、LLM が答える仕組みを<br>小さな部品から順に作る</p>
 <p class="small cover-foot">[発表者名] ・ [発表日]</p>
-<aside>30分の発表です。前半で仕組みを図で説明し、後半で失敗例と Web 画面の実演を見せます。コードは最後の補足スライドにまとめてあります。</aside>
-</section>
-<section id="takeaways" data-transition="fade">
-<p class="eyebrow">はじめに</p>
-<h2>今日持ち帰ること</h2>
-<p class="lead">RAG(検索拡張生成)は、質問に関係する文章を探し出し、<br>LLM に読ませて答えさせる仕組みです。</p>
-<div class="cards">
-<div class="card"><p class="tag">1</p><h3 class="ttl">ベクトルDBは<br>普通のテーブルで作れる</h3><p class="body">文章、ベクトル、出典を1行ずつ並べるだけ。SQLite で足りる。</p></div>
-<div class="card"><p class="tag">2</p><h3 class="ttl">検索は掛け算と足し算</h3><p class="body">質問と全チャンクの類似度を計算し、高い順に並べるだけ。</p></div>
-<div class="card"><p class="tag">3</p><h3 class="ttl">回答の質は取り込み次第</h3><p class="body">取り出したテキストが崩れていれば、LLM は読み違える。</p></div>
-</div>
-<p class="pg"></p>
-<aside>最初に結論を3つ示します。RAG は特別な製品がなくても、小さな部品の組み合わせで作れます。今日はその部品を1つずつ見ていきます。3つ目は後半の失敗例で実際に見せます。</aside>
+<aside>30分の発表です。前半で仕組みを図で説明し、後半で失敗例と Web 画面の実演を見せます。コードが出てくるのは、検索の処理を見せる1枚だけです。</aside>
 </section>
 <section id="why" data-transition="fade">
 <p class="eyebrow">なぜ RAG か</p>
-<h2>LLMだけでは「この文書の規定」に答えられない</h2>
+<h2>LLMだけでは「特定の文書の規定」に答えられない</h2>
 <p class="lead">質問: 埋戻しは何mmごとに締め固めますか</p>
 <div class="cards">
 <div class="card card-warn"><p class="tag">検索なし(LLM の知識だけ)</p><p class="quote">「小型機械や人力の場合は200〜300mm程度、大型重機の場合は300〜500mm程度が一般的な目安です」</p><p class="body">一般論で、幅のある目安。根拠を示せず、確かめる方法がない。</p></div>
@@ -147,7 +135,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </section>
 <section id="overview" data-transition="fade">
 <p class="eyebrow">全体像</p>
-<h2>RAG は2つの流れでできている</h2>
+<h2>RAG の２つの過程</h2>
 <div class="lane">
 <p class="label">取り込み(事前に1回)</p>
 <div class="flow">
@@ -182,8 +170,8 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </section>
 <section id="vectors" data-transition="fade">
 <p class="eyebrow">前提</p>
-<h2>LLM の中でも、文章はベクトルで扱われている</h2>
-<p class="lead">ベクトルは検索のための特別な道具ではなく、LLM(Transformer)がもともと使っている表現です。</p>
+<h2>ベクトル：文章をN次元の数値に変換する</h2>
+<p class="lead">ベクトルは検索のための特別な道具ではなく、LLM(Transformer)の基本原理です</p>
 <div class="flow table-gap">
 <div class="step"><p class="st">文章</p><p class="sd">質問や資料</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
@@ -204,7 +192,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </section>
 <section id="embed" data-transition="fade">
 <p class="eyebrow">ステップ1 埋め込み</p>
-<h2>文章は、768次元のベクトルになる</h2>
+<h2>文章を768次元のベクトルにする</h2>
 <div class="code table-gap">
 <p class="cm">文章</p>
 <p class="ln">コンクリートを打ち込んだ後は、湿潤状態を保って養生する。</p>
@@ -238,7 +226,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </table>
 </div>
 </div>
-<p class="note">A と B に共通する単語は「コンクリート」だけ。文字ではなく意味で比べている。<br>無関係でも 0.7 あるので、値そのものではなく<b>順位</b>で見る。</p>
+<p class="note">A と B に共通する単語は「コンクリート」だけ。文字ではなく意味で比べている。<br>無関係でも 0.7 あるので、値そのものではなく<b>順位</b>で見る。<br>類似度 = 単位ベクトルどうしの内積(コサイン類似度)。同じ位置の数値を掛けて、全部足す。</p>
 <p class="pg"></p>
 <aside>2つのベクトルの向きの近さを、0から1の数値で出したものが類似度です。計算は、同じ位置の数値どうしを掛けて全部足すだけです。「打ち込んだ後」と「打設後」は文字としては一致しませんが、最も高い値になりました。これがキーワード検索との違いです。</aside>
 </section>
@@ -296,7 +284,43 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <div class="card"><p class="tag">614件すべてとの比較</p><p class="big">約17ミリ秒</p><p class="body">索引も、特別な検索エンジンも使っていない。</p></div>
 </div>
 <p class="pg"></p>
-<aside>検索の処理は4行で書けます。コードは補足スライドにあります。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
+<aside>検索の処理は4行で書けます。コードは次のスライドで見せます。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
+</section>
+<section id="appx-code" data-transition="fade">
+<p class="eyebrow">ステップ3 検索のコード</p>
+<h2>検索のコードは、これだけ</h2>
+<div class="code">
+<p class="cm">// 1. 質問をベクトルにする</p>
+<p class="ln">const queryVector = await embedText(query, "RETRIEVAL_QUERY");</p>
+<p class="cm">// 2. 保存してある全チャンクを取り出す</p>
+<p class="ln">const chunks = selectAllChunks(db);</p>
+<p class="cm">// 3. 質問と各チャンクの内積を計算する</p>
+<p class="ln">const scored = chunks.map((chunk) =&gt; ({</p>
+<p class="ln">&#160;&#160;...chunk,</p>
+<p class="hl">&#160;&#160;score: dot(queryVector, chunk.embedding),</p>
+<p class="ln">}));</p>
+<p class="cm">// 4. 類似度の高い順に並べる</p>
+<p class="ln">return scored.sort((a, b) =&gt; b.score - a.score);</p>
+</div>
+<p class="note">ベクトルは長さ1に正規化して保存しているので、内積がそのままコサイン類似度になる。</p>
+<p class="pg"></p>
+<aside>lib/search.ts の中心部分です。dot は、同じ位置の数値を掛けて足す数行の関数です。768次元に縮めて受け取ったベクトルは長さが1でないので、保存前に正規化しています。1行目の RETRIEVAL_QUERY は、埋め込みの用途の指定です。次のスライドで説明します。</aside>
+</section>
+<section id="tasktype" data-transition="fade">
+<p class="eyebrow">ステップ3 用途の指定</p>
+<h2>質問と文書で、ベクトルの作り方を変えている</h2>
+<div class="cards table-gap">
+<div class="card"><p class="tag">取り込みのとき(チャンク)</p><p class="big" style="font-size:48px">RETRIEVAL_DOCUMENT</p><p class="body">「検索される文書」として、ベクトルにする。</p></div>
+<div class="card"><p class="tag">検索のとき(質問)</p><p class="big" style="font-size:48px">RETRIEVAL_QUERY</p><p class="body">「検索する質問」として、ベクトルにする。</p></div>
+</div>
+<table>
+<tr class="thead"><th style="width:50%">試したこと</th><th>結果</th></tr>
+<tr><td>同じ文を、質問用と文書用の指定でベクトルにする</td><td>類似度 0.856。同じ文でも 1 にならない</td></tr>
+<tr><td>5つの質問を、文書用の指定に変えて検索する</td><td>1位は5問とも同じ。2〜5位は入れ替わった</td></tr>
+</table>
+<p class="note">質問は短い疑問文、文書は長い説明文。形が違っても近くなるよう、モデルが用途ごとに学習している。<br>Gemini 以外にもある。Cohere や Voyage は同じように指定し、E5 などは文の先頭に「query: 」のような目印を付ける。</p>
+<p class="pg"></p>
+<aside>前のスライドのコードにあった RETRIEVAL_QUERY の説明です。Gemini の埋め込みは、用途を伝えると、それに合ったベクトルを返します。取り込みのときはチャンクを文書として、検索のときは質問を質問として渡しています。同じ「コンクリートの湿潤養生の期間は」という文でも、指定を変えると別のベクトルになり、両者の類似度は 0.856 でした。イメージとしては、文の先頭に「これは質問」「これは文書」という目印を付けてからモデルに入れている、と考えてください。公開されているモデルでは、実際に query: や passage: という文字列を先頭に付けます。目印に言葉としての意味はなく、学習のときに同じ目印を付けて「この質問とこの文書は近くに置く」と訓練した結果、モデルが作り方を切り替えるようになっています。Gemini の内部が同じ方式かどうかは公開されていません。効果については、今回の5問で質問側を文書用の指定に変えても、1位は変わりませんでした。変わったのは2位以下の顔ぶれと、類似度の値です。文書にない「社員食堂の営業時間は」の1位は、質問用で 0.580、文書用で 0.671 でした。5問だけなので、どちらが良いとまでは言えません。注意点は2つです。取り込みと検索で対になる指定を使うこと。モデルを変えたら全チャンクを取り込み直すこと。OpenAI の埋め込みのように、この指定がないモデルもあります。</aside>
 </section>
 <section id="caveat" data-transition="fade">
 <p class="eyebrow">ステップ3 検索の注意点</p>
@@ -332,7 +356,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </section>
 <section id="ingest" data-transition="fade">
 <p class="eyebrow">ステップ4 取り込み</p>
-<h2>PDFを取り込む。ここで崩れが入る</h2>
+<h2>PDFを取り込む</h2>
 <div class="flow table-gap">
 <div class="step"><p class="st">テキスト抽出</p><p class="sd">330ページ</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
@@ -470,13 +494,6 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <p class="pg"></p>
 <aside>1つ目のコマンドは出力が長いので、指示、資料の1番、質問、回答の順にスクロールして見せます。回答の文面は毎回少し変わります。2つ目は検索を使わないので、仕様書の規定ではなく一般論が返ります。</aside>
 </section>
-<section id="statement" class="accent" data-transition="fade">
-<p class="eyebrow">ここからが本題</p>
-<h1 class="statement-title">回答の質は、<br>取り込みでほぼ決まる</h1>
-<p class="lead statement-sub">検索と回答生成をいくら工夫しても、<br>チャンクが崩れていれば正しく答えられない。</p>
-<p class="pg"></p>
-<aside>ここまでは、うまくいった例でした。次に、実際に起きた失敗を見せます。原因は検索でも LLM でもなく、取り込みにあります。</aside>
-</section>
 <section id="failure" data-transition="fade">
 <p class="eyebrow">失敗例</p>
 <h2>崩れた表を読み違える</h2>
@@ -504,56 +521,30 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </div>
 </div>
 <div class="cards">
-<div class="card card-warn"><p class="tag">RAG の回答(3回とも同じ)</p><p class="quote quote-last">「最小存置期間は8日です [1]」 誤り</p></div>
-<div class="card"><p class="tag">正しい値</p><p class="quote quote-last">17日。8日は早強ポルトランドセメントの値</p></div>
+<div class="card card-warn"><p class="tag">RAG の回答(3回とも同じ)</p><p class="quote quote-last">「8日です [1]」 誤り</p></div>
+<div class="card"><p class="tag">正しい値</p><p class="quote quote-last">17日。8日は早強の値</p></div>
+<div class="card"><p class="tag">だから出典も表示する</p><p class="quote quote-last">p.60 を開けば確かめられる</p></div>
 </div>
 <p class="pg"></p>
-<aside>実演するなら、npm run step4 -- --show=60 で取り出したテキストを見せ、続けて npm run step5 でこの質問をします。左が、PDF から取り出して LLM に渡したテキストです。列の境目が失われ、「28 285℃以上」のように別のセルの数値がつながっています。LLM は行の最初の数値である8を取りました。正しい値は、PDF の中の文字の位置を調べて確かめました。支柱を早く外しすぎると事故につながる数値です。</aside>
-</section>
-<section id="lessons" data-transition="fade">
-<p class="eyebrow">失敗例から分かること</p>
-<h2>誤答も、正答と同じ見た目で出てくる</h2>
-<div class="cards table-gap">
-<div class="card"><h3 class="ttl">検索は成功している</h3><p class="body">正しいチャンクが1位で渡っている。原因は検索ではなく、取り込み時の表の崩れ。</p></div>
-<div class="card card-warn"><h3 class="ttl">回答だけでは気づけない</h3><p class="body">出典の番号が付き、文章も自然で、毎回同じ答えになる。</p></div>
-<div class="card"><h3 class="ttl">出典で確かめられる</h3><p class="body">「p.60」と示されるので、PDF を開けば誤りを見つけられる。</p></div>
-</div>
-<p class="lead">数値を扱う用途では、回答をそのまま使わず、<br>出典のページで確かめる運用にする。</p>
-<p class="pg"></p>
-<aside>RAG で出典を必ず表示するのは、このためです。対策としては、表を画像のまま LLM に読ませて文章に直してから取り込む方法や、表の構造を保って抽出できる道具を使う方法があります。どちらも取り込みの工夫で、今回は扱っていません。</aside>
-</section>
-<section id="web" data-transition="fade">
-<p class="eyebrow">ステップ6 Web画面</p>
-<h2>同じ部品を、ブラウザから呼ぶ</h2>
-<div class="flow table-gap">
-<div class="step"><p class="st">ブラウザ</p><p class="sd">質問を送り、結果を表示する</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step step-key"><p class="st">サーバー(自分のPCの中)</p><p class="sd">検索とプロンプトの組み立て</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">Gemini</p><p class="sd">ベクトル化と回答の生成</p></div>
-</div>
-<div class="cards">
-<div class="card"><h3 class="ttl">サーバーを分ける理由</h3><p class="body">APIキーをブラウザに置くと、誰でも取り出せる。キーとDBはサーバーだけが持つ。</p></div>
-<div class="card"><h3 class="ttl">回答はできた分から届く</h3><p class="body">約0.5秒で検索結果、約1.3秒から回答が少しずつ届く。待つ間に、選ばれた資料を読める。</p></div>
-<div class="card"><h3 class="ttl">根拠を画面で確かめる</h3><p class="body">資料の番号、類似度、ページを表示する。行を押すと、チャンクの全文が開く。</p></div>
-</div>
-<p class="pg"></p>
-<aside>ここで実演します。ターミナルで npm run dev を実行し、ブラウザで localhost:3000 を開きます。質問の例は3つ。「埋戻しは何mmごとに締め固めますか」で通常の回答、「社員食堂の営業時間は」で文書にない質問、支柱の存置期間の質問で失敗例を見せ、資料の1番を開いて崩れた表を確かめます。検索とプロンプトの処理は、コマンドラインのときと同じ関数を呼んでいます。</aside>
+<aside>ここまでは、うまくいった例でした。ここからは、実際に起きた失敗です。回答の質は、取り込みでほぼ決まります。検索と回答生成をいくら工夫しても、チャンクが崩れていれば正しく答えられません。実演するなら、npm run step4 -- --show=60 で取り出したテキストを見せ、続けて npm run step5 でこの質問をします。左が、PDF から取り出して LLM に渡したテキストです。列の境目が失われ、「28 285℃以上」のように別のセルの数値がつながっています。LLM は行の最初の数値である8を取りました。正しい値は、PDF の中の文字の位置を調べて確かめました。支柱を早く外しすぎると事故につながる数値です。大事なのは、検索は成功している点です。正しいチャンクが1位で渡っています。原因は検索ではなく、取り込み時の表の崩れです。そして、誤答も正答と同じ見た目で出てきます。出典の番号が付き、文章も自然で、毎回同じ答えになるので、回答だけでは気づけません。RAG で出典を必ず表示するのは、このためです。「p.60」と示されるので、PDF を開けば誤りを見つけられます。数値を扱う用途では、回答をそのまま使わず、出典のページで確かめる運用にします。対策としては、表を画像のまま LLM に読ませて文章に直してから取り込む方法や、表の構造を保って抽出できる道具を使う方法があります。どちらも取り込みの工夫で、今回は扱っていません。このスライドのあとに、Web 画面を実演します。ターミナルで npm run dev を実行し、ブラウザで localhost:3000 を開きます。質問は3つ。「埋戻しは何mmごとに締め固めますか」で通常の回答、「社員食堂の営業時間は」で文書にない質問、「普通ポルトランドセメントで気温15度以上のとき、スラブ下の支柱は何日で外せますか」で失敗例を見せます。失敗例では、資料の1番を開いて崩れたテキストを見せ、ページ番号の p.60 を押して PDF の紙面の表と見比べます。検索とプロンプトの処理は、コマンドラインのときと同じ関数を呼んでいます。</aside>
 </section>
 <section id="limits" data-transition="fade">
 <p class="eyebrow">この先</p>
-<h2>実用にするなら、足すもの</h2>
+<h2>RAG の精度を上げるには</h2>
 <table>
-<tr class="thead"><th style="width:26%">やっていないこと</th><th style="width:34%">現在の動き</th><th>実用にするなら</th></tr>
-<tr><td>会話の流れ</td><td>1問ごとに独立して答える</td><td>会話から検索用の質問を作り直す</td></tr>
-<tr><td>表や図の取り込み</td><td>文字列として取り出す</td><td>構造を保って抽出する</td></tr>
-<tr><td>規格番号の検索</td><td>ベクトル検索だけ</td><td>キーワード検索を組み合わせる</td></tr>
-<tr><td>ログインと閲覧権限</td><td>画面を開ければ誰でも使える</td><td>認証を入れ、権限を検索に反映する</td></tr>
-<tr><td>質問と回答の記録</td><td>画面を閉じると消える</td><td>保存し、答えられなかった質問を見直す</td></tr>
-<tr><td>PDF 以外の文書</td><td>テキスト入りの PDF だけ</td><td>Excel、Word、図面は形式ごとに設計する</td></tr>
+<tr class="thead"><th style="width:22%">困りごと</th><th style="width:24%">手段</th><th>内容</th></tr>
+<tr><td>表が崩れる</td><td>表を構造ごと取り込む</td><td>表を画像で LLM に読ませ、文章に直して登録する</td></tr>
+<tr><td>図や図面を探せない</td><td>図にメタデータを付ける</td><td>LLM に図を見せて内容や図番号を文章にし、それを検索対象にする</td></tr>
+<tr><td>前後が切れて意味が薄い</td><td>チャンクに文脈を添える</td><td>「〇章△節の一部」という説明を LLM に作らせ、先頭に付ける</td></tr>
+<tr><td>ただし書きが切れる</td><td>親子チャンクにする</td><td>検索は小さなチャンクで行い、LLM には節全体を渡す</td></tr>
+<tr><td>規格番号で外す</td><td>全文検索を併用する</td><td>ベクトル検索と文字一致の検索を合わせる(ハイブリッド検索)</td></tr>
+<tr><td>無関係な資料が混ざる</td><td>並べ替える</td><td>多めに取り出し、別のモデルで関連度を採点して絞る</td></tr>
+<tr><td>1回の検索で足りない</td><td>LLM に検索を任せる</td><td>質問の書き換えや追加の検索を、LLM が判断して繰り返す</td></tr>
+<tr><td>効果が分からない</td><td>質問集で測る</td><td>正解ページつきの質問を用意し、変更のたびに当たる率を測る</td></tr>
 </table>
+<p class="note">上の4つは取り込み、次の3つは検索の工夫。文書が少なければ丸ごと渡せるが、社内文書が大量にあるなら検索が要る。</p>
 <p class="pg"></p>
-<aside>今回は、仕組みが見える最小限にしています。実際の社内システムにするときに検討する点を並べました。どれも、今日見た部品のどこかに足す形になります。取り込みに関わる項目が多いことに注目してください。</aside>
+<aside>今回の実装では試していない、一般に使われている方法です。表と図は取り込みの工夫です。図は、LLM に画像を見せて「何の図か、図番号、関係する項目」を文章にしてもらい、その文章をベクトルにします。図そのものは画像として残し、出典として開けるようにします。全文検索の併用は、規格番号や型番のように文字が一致することが大事な検索に効きます。ベクトル検索と全文検索の両方で順位を出し、合わせて上位を決めます。SQLite には全文検索の機能があるので、今回の構成のまま足せます。文脈を添える方法は Contextual Retrieval、LLM に検索を任せる方法は Agentic RAG と呼ばれます。後者は、検索結果が的外れなら LLM 自身がやり直します。また、最近のモデルは一度に読める量が大きいので、文書が少なければ、分割も検索もせずに、質問のたびに全文を渡す選択も現実的です。今回の仕様書1冊(約35万文字)なら、その範囲に入ります。ただし、同じ規模の文書が数冊あるだけで読める量を超えます。社内文書が大量にある場合は、関係する部分だけを探して渡す RAG が必要になります。複数の文書にまたがる関係をたどる質問には、文書から人や物の関係を取り出して使う GraphRAG という方法もあります。最後の質問集は地味ですが重要で、これがないと、設定を変えて良くなったのか悪くなったのかが分かりません。</aside>
 </section>
 <section id="summary" class="dark" data-transition="fade">
 <p class="eyebrow">まとめ</p>
@@ -566,44 +557,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <p class="lead">コードと解説資料は、ステップ0から6まで順に動かせる形で残しています。</p>
 <p class="small">解説資料: docs/00〜06 ・ コマンドライン: npm run step1〜step5 ・ Web 画面: npm run dev<br>題材: 国土交通省「公共建築工事標準仕様書(建築工事編)令和7年版」</p>
 <p class="pg"></p>
-<aside>最初の3つをもう一度示します。手元で動かしたい人は、解説資料のステップ0から進めてください。必要なものは Node.js と Gemini の API キーだけです。質問を受け付けます。</aside>
-</section>
-<section id="appx-code" data-transition="fade">
-<p class="eyebrow">補足(エンジニア向け)</p>
-<h2>検索のコードは、これだけ</h2>
-<div class="code">
-<p class="cm">// 1. 質問をベクトルにする</p>
-<p class="ln">const queryVector = await embedText(query, "RETRIEVAL_QUERY");</p>
-<p class="cm">// 2. 保存してある全チャンクを取り出す</p>
-<p class="ln">const chunks = selectAllChunks(db);</p>
-<p class="cm">// 3. 質問と各チャンクの内積を計算する</p>
-<p class="ln">const scored = chunks.map((chunk) =&gt; ({</p>
-<p class="ln">&#160;&#160;...chunk,</p>
-<p class="hl">&#160;&#160;score: dot(queryVector, chunk.embedding),</p>
-<p class="ln">}));</p>
-<p class="cm">// 4. 類似度の高い順に並べる</p>
-<p class="ln">return scored.sort((a, b) =&gt; b.score - a.score);</p>
-</div>
-<p class="note">ベクトルは長さ1に正規化して保存しているので、内積がそのままコサイン類似度になる。</p>
-<p class="pg"></p>
-<aside>lib/search.ts の中心部分です。dot は、同じ位置の数値を掛けて足す数行の関数です。768次元に縮めて受け取ったベクトルは長さが1でないので、保存前に正規化しています。質問と文書では、埋め込みの用途の指定を変えています。</aside>
-</section>
-<section id="appx-stack" data-transition="fade">
-<p class="eyebrow">補足(エンジニア向け)</p>
-<h2>使ったもの</h2>
-<table>
-<tr class="thead"><th style="width:30%">役割</th><th>使ったもの</th></tr>
-<tr><td>実行環境</td><td>Node.js 24、TypeScript</td></tr>
-<tr><td>回答生成と埋め込み</td><td>Google Gemini(AI SDK の @ai-sdk/google 経由)</td></tr>
-<tr><td>PDF のテキスト抽出</td><td>unpdf</td></tr>
-<tr><td>チャンク分割</td><td>@langchain/textsplitters</td></tr>
-<tr><td>保存</td><td>SQLite(Node.js 標準の node:sqlite)。ベクトルは BLOB</td></tr>
-<tr><td>類似度の計算</td><td>自前の JavaScript。拡張や索引は使わない</td></tr>
-<tr><td>Web 画面</td><td>Next.js、AI SDK の useChat と streamText</td></tr>
-</table>
-<p class="note">ローカルPCだけで動く。デプロイもログインもない。</p>
-<p class="pg"></p>
-<aside>ベクトルDBの専用製品やフレームワークは使っていません。保存は Node.js の標準機能だけで、追加したライブラリは PDF の抽出、チャンク分割、AI SDK、Next.js です。</aside>
+<aside>今日の要点は、この3つです。手元で動かしたい人は、解説資料のステップ0から進めてください。必要なものは Node.js と Gemini の API キーだけです。質問を受け付けます。</aside>
 </section>
 </div>
 <div id="notes"></div>
