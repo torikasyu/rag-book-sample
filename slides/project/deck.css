@@ -83,3 +83,9 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 
 .code-tight { padding: 24px 40px; }
 .card .quote-last { margin-bottom: 0; }
+
+/* チャンクの重なりの図 */
+.ov { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; }
+.ov-row { display: flex; height: 44px; }
+.ov-seg { flex: 1; box-sizing: border-box; background: #E8F0FC; border: 2px solid #1F5FBF; font-size: 24px; font-weight: 700; line-height: 40px; color: #14213D; text-align: center; }
+.ov-dup { flex: none; box-sizing: border-box; background: #FFC98A; border: 2px solid #B5531A; font-size: 24px; font-weight: 700; line-height: 40px; color: #14213D; text-align: center; }

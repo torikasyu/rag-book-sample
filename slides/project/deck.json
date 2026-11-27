@@ -45,6 +45,7 @@
     "context",
     "demo-ask",
     "failure",
+    "part2",
     "limits",
     "summary"
   ],
@@ -66,8 +67,8 @@
       "start": "failure"
     },
     "s5": {
-      "description": "精度を上げる方法、まとめ",
-      "start": "limits"
+      "description": "第2部: 実用化に向けて精度を上げる方法、まとめ",
+      "start": "part2"
     }
   },
   "title": "RAGを部品から組み立てる"
