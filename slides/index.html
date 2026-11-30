@@ -125,12 +125,12 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <p class="eyebrow">LT</p>
 <h1 class="cover-title">RAGのしくみ</h1>
 <p class="lead cover-sub">Naive RAG を実装して理解する</p>
-<aside>30分の発表です。前半で仕組みを図で説明し、後半で失敗例と Web 画面の実演を見せます。コードが出てくるのは、検索の処理を見せる1枚だけです。</aside>
+<aside>2部構成です。第1部で Naive RAG の仕組みを図で説明し、Web 画面の実演と失敗例を見せます。第2部で、実用化に向けた工夫を紹介します。コードはスライドには出てきません。リポジトリと解説資料にあります。</aside>
 </section>
 <section id="why" data-transition="fade">
 <p class="eyebrow">なぜ RAG か</p>
 <h2>LLMだけでは「特定の文書の規定」に答えられない</h2>
-<p class="lead">質問: 埋戻しは何mmごとに締め固めますか</p>
+<p class="lead">プロジェクトの特定の書類や非公開の社内文書に応じた答えを知りたい<br><br>（例）質問: 埋戻しは何mmごとに締め固めますか</p>
 <div class="cards">
 <div class="card card-warn"><p class="tag">検索なし(LLM の知識だけ)</p><p class="quote">「小型機械や人力の場合は200〜300mm程度、大型重機の場合は300〜500mm程度が一般的な目安です」</p><p class="body">一般論で、幅のある目安。根拠を示せず、確かめる方法がない。</p></div>
 <div class="card"><p class="tag">検索あり(RAG)</p><p class="quote">「埋戻しは、300mm程度ごとに締め固めます [1]」</p><p class="body">この仕様書の規定。出典は20ページ「3.2.3 埋戻し及び盛土」で、開けば確かめられる。</p></div>
@@ -139,8 +139,8 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <aside>同じ質問を、検索なしと検索ありで比べた実際の結果です。検索なしの回答はもっともらしいですが、この仕様書に何と書いてあるかには答えていません。RAG は LLM の知識を増やすのではなく、答えの載った文章をその場で読ませています。</aside>
 </section>
 <section id="overview" data-transition="fade">
-<p class="eyebrow">全体像</p>
-<h2>RAG の２つの過程</h2>
+<p class="eyebrow"></p>
+<h2>RAG の２つの過程：事前処理と検索処理</h2>
 <div class="lane">
 <p class="label">取り込み(事前に1回)</p>
 <div class="flow">
@@ -150,7 +150,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
 <div class="step"><p class="st">チャンク分割</p><p class="sd">最大800文字</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">ベクトル化</p><p class="sd">768次元</p></div>
+<div class="step" style="background:#ffc98a"><p class="st">ベクトル化</p><p class="sd">768次元</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
 <div class="step step-key"><p class="st">保存</p><p class="sd">SQLite の表</p></div>
 </div>
@@ -160,7 +160,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <div class="flow">
 <div class="step"><p class="st">質問</p><p class="sd">利用者が入力</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">ベクトル化</p><p class="sd">同じモデルで</p></div>
+<div class="step" style="background:#ffc98a"><p class="st">ベクトル化</p><p class="sd">同じモデルで</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
 <div class="step step-key"><p class="st">検索</p><p class="sd">近い上位5件</p></div>
 <x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
@@ -173,32 +173,11 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <p class="pg"></p>
 <aside>上が取り込みで、文書が変わったときだけ行います。下が質問応答で、質問のたびに動きます。2つをつなぐのが、青い箱の「保存」と「検索」です。検索は、保存した表を読んで行います。発表は2部構成です。第1部では、この箱を左から順に説明します。この一番基本の形は Naive RAG と呼ばれます。第2部では、これを実用にするための工夫を紹介します。</aside>
 </section>
-<section id="vectors" data-transition="fade">
-<p class="eyebrow">前提</p>
-<h2>ベクトル：文章をN次元の数値に変換する</h2>
-<p class="lead">ベクトルは検索のための特別な道具ではなく、LLM(Transformer)の基本原理です</p>
-<div class="flow table-gap">
-<div class="step"><p class="st">文章</p><p class="sd">質問や資料</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">トークン</p><p class="sd">細かい単位に分割</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step step-key"><p class="st">ベクトル</p><p class="sd">トークンごとに1つ</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step step-key"><p class="st">Transformer</p><p class="sd">何層も変換する</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">出力</p><p class="sd">モデルで違う</p></div>
-</div>
-<div class="cards">
-<div class="card"><p class="tag">回答を作る LLM</p><h3 class="ttl">次のトークンを選ぶ</h3><p class="body">変換し終えたベクトルから、続きの1トークンを選ぶ。これを繰り返して文章を作る。</p></div>
-<div class="card"><p class="tag">埋め込みモデル</p><h3 class="ttl">文章全体を1つのベクトルにする</h3><p class="body">同じ仕組みで、文章の意味を1つのベクトルにまとめて返す。RAG の検索は、これを使う。</p></div>
-</div>
-<p class="pg"></p>
-<aside>LLM は文字をそのまま計算しているわけではありません。文章を細かい単位に分け、それぞれを数値の並び、つまりベクトルに置き換えてから処理します。Transformer は、そのベクトルどうしを見比べながら何層も変換する仕組みです。回答を作る LLM は、最後に次のトークンを選びます。埋め込みモデルは、同じ仕組みの出力を、文章全体を表す1つのベクトルにまとめて返します。次のスライドから、この埋め込みモデルを実際に使います。</aside>
-</section>
 <section id="embed" data-transition="fade">
-<p class="eyebrow">ステップ1 埋め込み</p>
-<h2>文章を768次元のベクトルにする</h2>
-<div class="code table-gap">
+<p class="eyebrow">埋め込み</p>
+<h2>ベクトル：文章を768次元の数値に変換する</h2>
+<p class="lead">ベクトルはRAGのための特別な道具ではなく、LLM(Transformer)の基本原理</p>
+<div class="code code-tight table-gap">
 <p class="cm">文章</p>
 <p class="ln">コンクリートを打ち込んだ後は、湿潤状態を保って養生する。</p>
 <p class="cm">埋め込みモデル(gemini-embedding-001)に渡すと</p>
@@ -206,14 +185,15 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </div>
 <div class="cards">
 <div class="card"><h3 class="ttl">長さによらず768次元</h3><p class="body">1文でも1ページでも、768個の数値の並びになる。</p></div>
-<div class="card"><h3 class="ttl">全体の向きが意味</h3><p class="body">1つ1つの数値に意味はない。768個全体で文の意味を表す。</p></div>
+<div class="card"><h3 class="ttl">ベクトルの向きが重要</h3><p class="body">1つ1つの数値に意味はない。768個全体で文の意味を表す。</p></div>
 <div class="card"><h3 class="ttl">同じ文なら同じ数値</h3><p class="body">同じモデルに同じ文を渡すと、同じベクトルが返る。</p></div>
 </div>
+<p class="note">埋め込みモデルは対照学習（教師あり学習、自己教師あり学習）によってベクトルを算出するための能力を得ている。<br>近い組、近くない組を数億組与え、近いものはベクトルの向きが近く、そうでないものは離れるように調整されている。</p>
 <p class="pg"></p>
-<aside>この数値の並びをベクトル、変換することを埋め込みと呼びます。768という数は設定値で、今回使ったモデルで選べる大きさの1つです。中身の数値を読む必要はなく、「文の意味が数値になった」と捉えれば十分です。</aside>
+<aside>LLM は文字をそのまま計算しているわけではありません。文章を細かい単位(トークン)に分け、それぞれを数値の並び、つまりベクトルに置き換えてから処理します。Transformer は、そのベクトルどうしを見比べながら何層も変換する仕組みです。回答を作る LLM は、変換し終えたベクトルから次のトークンを選び、これを繰り返して文章を作ります。埋め込みモデルは、同じ仕組みの出力を、文章全体を表す1つのベクトルにまとめて返します。RAG の検索は、この埋め込みモデルを使います。この数値の並びをベクトル、変換することを埋め込みと呼びます。768という数は設定値で、今回使ったモデルで選べる大きさの1つです。中身の数値を読む必要はなく、「文の意味が数値になった」と捉えれば十分です。</aside>
 </section>
 <section id="similarity" data-transition="fade">
-<p class="eyebrow">ステップ1 類似度</p>
+<p class="eyebrow">類似度</p>
 <h2>意味が近い文は、数値も近い</h2>
 <div class="cols">
 <div class="col">
@@ -231,136 +211,12 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </table>
 </div>
 </div>
-<p class="note">A と B に共通する単語は「コンクリート」だけ。文字ではなく意味で比べている。<br>無関係でも 0.7 あるので、値そのものではなく<b>順位</b>で見る。<br>類似度 = 単位ベクトルどうしの内積(コサイン類似度)。同じ位置の数値を掛けて、全部足す。</p>
+<p class="note">A と B に共通する単語は「コンクリート」だけ。文字ではなく意味で比べている。<br>無関係でも 0.7 あるので、値そのものではなく<b>順位</b>で見る。<br>類似度 = 単位ベクトルどうしの<span style="color:#14213d"><b>内積</b></span>(コサイン類似度)。同じ位置の数値を掛けて、全部足す。</p>
 <p class="pg"></p>
 <aside>2つのベクトルの向きの近さを、0から1の数値で出したものが類似度です。計算は、同じ位置の数値どうしを掛けて全部足すだけです。「打ち込んだ後」と「打設後」は文字としては一致しませんが、最も高い値になりました。これがキーワード検索との違いです。</aside>
 </section>
-<section id="demo-embed" data-transition="fade">
-<p class="eyebrow">実演 1</p>
-<h2>動かして確かめる: 埋め込みと類似度</h2>
-<div class="code table-gap">
-<p class="cm"># 1つの文をベクトルにし、4つの文の類似度を比べる</p>
-<p class="hl">npm run step1</p>
-<p class="cm"># 自分の文で試す(2つ以上並べる)</p>
-<p class="ln">npm run step1 -- "屋上の防水はアスファルト防水とする" "屋根からの雨漏りを防ぐ"</p>
-</div>
-<p class="label">見るところ</p>
-<div class="cards">
-<div class="card"><h3 class="ttl">次元数</h3><p class="body">768 と表示される。先頭の6個の数値も見える。</p></div>
-<div class="card"><h3 class="ttl">類似度の表</h3><p class="body">A と B が 0.954 で最も高い。無関係な D でも 0.7 ある。</p></div>
-<div class="card"><h3 class="ttl">自分の文</h3><p class="body">「防水」と「雨漏り」のように、単語が違う文を比べる。</p></div>
-</div>
-<p class="pg"></p>
-<aside>ターミナルに切り替えて npm run step1 を実行します。数秒で結果が出ます。時間があれば、会場から文を2つもらって比べます。API キーの設定が済んでいることを、発表前に npm run step0 で確かめておきます。</aside>
-</section>
-<section id="store" data-transition="fade">
-<p class="eyebrow">ステップ2 保存</p>
-<h2>チャンク1件を、テーブルの1行として保存する</h2>
-<p class="lead">「ベクトルDB」の中身は、この表です。SQLite の chunks テーブルに614行あります。</p>
-<table class="table-gap">
-<tr class="thead"><th style="width:17%">列</th><th style="width:21%">中身</th><th style="width:36%">1行あたりの大きさ</th><th>役割</th></tr>
-<tr><td>text</td><td>チャンクの文章</td><td>平均584文字、約1.4KB(34〜800文字)</td><td>LLM に読ませる</td></tr>
-<tr><td>emb</td><td>文章のベクトル</td><td>768次元、3,072バイト(約3KB)</td><td>質問と比べて探す</td></tr>
-<tr><td>path、location</td><td>ファイル名、ページ</td><td>約40バイト</td><td>出典を示す</td></tr>
-</table>
-<div class="cards">
-<div class="card"><p class="big">614行</p><p class="body">330ページ分のチャンク</p></div>
-<div class="card"><p class="big">0.9MB</p><p class="body">文章(text)の合計</p></div>
-<div class="card"><p class="big">1.9MB</p><p class="body">ベクトル(emb)の合計</p></div>
-<div class="card"><p class="big">3.2MB</p><p class="body">DBファイル全体</p></div>
-</div>
-<p class="pg"></p>
-<aside>特別なデータベースではなく、普通のテーブルに1チャンク1行で入れているだけです。文章よりベクトルのほうが大きく、1行あたり約2倍あります。ベクトルから元の文章は復元できないので、必ず対にして保存します。専用のベクトルDB製品も、保存しているものは同じです。違いは件数が増えたときの検索の速さで、社内文書の多くは SQLite の総当たりで間に合います。</aside>
-</section>
-<section id="search" data-transition="fade">
-<p class="eyebrow">ステップ3 検索</p>
-<h2>検索は総当たり。全件と比べて並べるだけ</h2>
-<div class="flow table-gap">
-<div class="step"><p class="st">1. 質問をベクトルに</p><p class="sd">Gemini を呼ぶ</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">2. 全件を取り出す</p><p class="sd">表から614件</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step"><p class="st">3. 類似度を計算</p><p class="sd">1件ずつ掛けて足す</p></div>
-<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
-<div class="step step-key"><p class="st">4. 高い順に並べる</p><p class="sd">上位5件を使う</p></div>
-</div>
-<div class="cards">
-<div class="card"><p class="tag">質問のベクトル化</p><p class="big">約500ミリ秒</p><p class="body">時間のほとんどは、Gemini の呼び出し。</p></div>
-<div class="card"><p class="tag">614件すべてとの比較</p><p class="big">約17ミリ秒</p><p class="body">索引も、特別な検索エンジンも使っていない。</p></div>
-</div>
-<p class="pg"></p>
-<aside>検索の処理は4行で書けます。コードは次のスライドで見せます。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
-</section>
-<section id="appx-code" data-transition="fade">
-<p class="eyebrow">ステップ3 検索のコード</p>
-<h2>検索のコードは、これだけ</h2>
-<div class="code">
-<p class="cm">// 1. 質問をベクトルにする</p>
-<p class="ln">const queryVector = await embedText(query, "RETRIEVAL_QUERY");</p>
-<p class="cm">// 2. 保存してある全チャンクを取り出す</p>
-<p class="ln">const chunks = selectAllChunks(db);</p>
-<p class="cm">// 3. 質問と各チャンクの内積を計算する</p>
-<p class="ln">const scored = chunks.map((chunk) =&gt; ({</p>
-<p class="ln">&#160;&#160;...chunk,</p>
-<p class="hl">&#160;&#160;score: dot(queryVector, chunk.embedding),</p>
-<p class="ln">}));</p>
-<p class="cm">// 4. 類似度の高い順に並べる</p>
-<p class="ln">return scored.sort((a, b) =&gt; b.score - a.score);</p>
-</div>
-<p class="note">ベクトルは長さ1に正規化して保存しているので、内積がそのままコサイン類似度になる。</p>
-<p class="pg"></p>
-<aside>lib/search.ts の中心部分です。dot は、同じ位置の数値を掛けて足す数行の関数です。768次元に縮めて受け取ったベクトルは長さが1でないので、保存前に正規化しています。1行目の RETRIEVAL_QUERY は、埋め込みの用途の指定です。次のスライドで説明します。</aside>
-</section>
-<section id="tasktype" data-transition="fade">
-<p class="eyebrow">ステップ3 用途の指定</p>
-<h2>質問と文書で、ベクトルの作り方を変えている</h2>
-<div class="cards table-gap">
-<div class="card"><p class="tag">取り込みのとき(チャンク)</p><p class="big" style="font-size:48px">RETRIEVAL_DOCUMENT</p><p class="body">「検索される文書」として、ベクトルにする。</p></div>
-<div class="card"><p class="tag">検索のとき(質問)</p><p class="big" style="font-size:48px">RETRIEVAL_QUERY</p><p class="body">「検索する質問」として、ベクトルにする。</p></div>
-</div>
-<table>
-<tr class="thead"><th style="width:50%">試したこと</th><th>結果</th></tr>
-<tr><td>同じ文を、質問用と文書用の指定でベクトルにする</td><td>類似度 0.856。同じ文でも 1 にならない</td></tr>
-<tr><td>5つの質問を、文書用の指定に変えて検索する</td><td>1位は5問とも同じ。2〜5位は入れ替わった</td></tr>
-</table>
-<p class="note">質問は短い疑問文、文書は長い説明文。形が違っても近くなるよう、モデルが用途ごとに学習している。<br>Gemini 以外にもある。Cohere や Voyage は同じように指定し、E5 などは文の先頭に「query: 」のような目印を付ける。</p>
-<p class="pg"></p>
-<aside>前のスライドのコードにあった RETRIEVAL_QUERY の説明です。Gemini の埋め込みは、用途を伝えると、それに合ったベクトルを返します。取り込みのときはチャンクを文書として、検索のときは質問を質問として渡しています。同じ「コンクリートの湿潤養生の期間は」という文でも、指定を変えると別のベクトルになり、両者の類似度は 0.856 でした。イメージとしては、文の先頭に「これは質問」「これは文書」という目印を付けてからモデルに入れている、と考えてください。公開されているモデルでは、実際に query: や passage: という文字列を先頭に付けます。目印に言葉としての意味はなく、学習のときに同じ目印を付けて「この質問とこの文書は近くに置く」と訓練した結果、モデルが作り方を切り替えるようになっています。Gemini の内部が同じ方式かどうかは公開されていません。効果については、今回の5問で質問側を文書用の指定に変えても、1位は変わりませんでした。変わったのは2位以下の顔ぶれと、類似度の値です。文書にない「社員食堂の営業時間は」の1位は、質問用で 0.580、文書用で 0.671 でした。5問だけなので、どちらが良いとまでは言えません。注意点は2つです。取り込みと検索で対になる指定を使うこと。モデルを変えたら全チャンクを取り込み直すこと。OpenAI の埋め込みのように、この指定がないモデルもあります。</aside>
-</section>
-<section id="caveat" data-transition="fade">
-<p class="eyebrow">ステップ3 検索の注意点</p>
-<h2>ベクトル検索の3つの癖</h2>
-<p class="lead">検索は「近い順に並べる」だけで、答えが載っているかは判断しません。</p>
-<div class="cards">
-<div class="card"><h3 class="ttl">必ず何かを返す</h3><p class="body">「社員食堂の営業時間は」でも上位5件が返る。1位の類似度は 0.580。文書にある質問では 0.74 前後で、差は大きくない。</p></div>
-<div class="card"><h3 class="ttl">1位が正解とは限らない</h3><p class="body">「コンクリートの養生期間」では、本命の57ページは2位だった。だから上位5件をまとめて LLM に渡す。</p></div>
-<div class="card"><h3 class="ttl">番号の違いが苦手</h3><p class="body">「JIS A 5308」と「JIS A 5309」の類似度は 0.965。1文字違いの規格番号を区別しにくい。</p></div>
-</div>
-<p class="pg"></p>
-<aside>1つ目の癖があるので、文書にない質問に「記載がありません」と答えさせる役目は、あとで説明するプロンプトが担います。3つ目は、文字の一致で探すキーワード検索を組み合わせると改善できます。ハイブリッド検索と呼ばれる方法で、今回は扱っていません。</aside>
-</section>
-<section id="demo-search" data-transition="fade">
-<p class="eyebrow">実演 2</p>
-<h2>動かして確かめる: 検索</h2>
-<div class="code table-gap">
-<p class="cm"># 文書にある質問</p>
-<p class="hl">npm run step3 -- "埋戻しはどのくらいの厚さごとに締め固めるか"</p>
-<p class="cm"># 文書にない質問</p>
-<p class="ln">npm run step3 -- "社員食堂の営業時間は"</p>
-<p class="cm"># DB の中身を直接見る</p>
-<p class="ln">sqlite3 rag.db "SELECT id, location, substr(text, 1, 16), length(emb) FROM chunks LIMIT 5"</p>
-</div>
-<p class="label">見るところ</p>
-<div class="cards">
-<div class="card"><h3 class="ttl">1位のページ</h3><p class="body">20ページ「3.2.3 埋戻し及び盛土」が1位に来る。</p></div>
-<div class="card"><h3 class="ttl">2つの時間</h3><p class="body">質問のベクトル化と、全件との比較が分けて表示される。</p></div>
-<div class="card"><h3 class="ttl">文書にない質問</h3><p class="body">無関係でも上位が返る。1位の類似度を比べる。</p></div>
-</div>
-<p class="pg"></p>
-<aside>検索だけを動かします。この時点では LLM は回答していません。質問に近いチャンクを並べているだけです。最後の sqlite3 のコマンドで、表の中身をそのまま見せます。emb の長さが 3072 バイトで、768 個の数値を4バイトずつ並べたものだと分かります。npm run step2 は実行しないでください。取り込んだ内容が消えます。</aside>
-</section>
 <section id="ingest" data-transition="fade">
-<p class="eyebrow">ステップ4 取り込み</p>
+<p class="eyebrow">事前処理</p>
 <h2>PDFを取り込む</h2>
 <div class="flow table-gap">
 <div class="step"><p class="st">テキスト抽出</p><p class="sd">330ページ</p></div>
@@ -384,7 +240,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <aside>PDF は印刷用の形式で、段落や表という構造を持っていません。取り出せるのは、文字を読み順に並べたテキストです。ベクトル化の32秒は有料の枠での実測です。無料枠では1分あたりの上限があるため、計算上は約8分かかります。右下のオレンジのカードが、後半の失敗例につながります。表は、単純にテキストにするのではなく、行と列の構造を保ったまま格納するなど、工夫の余地があります。たとえば、表を Markdown や HTML の表として取り出す、表を画像で LLM に読ませて文章に直す、といった方法です。これは PDF に限りません。Excel を対象にするときも、セルの値を並べたテキストにしてしまうと、どの値がどの行と列のものか、どの値が計算式の結果なのかが失われます。元の形式ごとに、何を保って取り込むかを考える必要があります。</aside>
 </section>
 <section id="chunk" data-transition="fade">
-<p class="eyebrow">ステップ4 チャンク分割</p>
+<p class="eyebrow">チャンク分割</p>
 <h2>長い文書は、小さく分けてからベクトルにする</h2>
 <div class="cards">
 <div class="card"><p class="tag">チャンク分割</p><h3 class="ttl">文書を小さなまとまりに分ける</h3><p class="body">長い文章を1つのベクトルにすると、話題が混ざり、どの質問にもぼんやり近くなる。小さく分けると、質問に合う部分だけを探して LLM に渡せる。</p></div>
@@ -397,41 +253,76 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </div>
 <p class="note">今回の設定: 最大800文字、重なりは最大100文字。小さいほど検索で当たりやすく、大きいほど文脈が保てる。</p>
 <p class="pg"></p>
-<aside>分けたひとまとまりをチャンクと呼びます。分ける理由は2つあります。1つ目は検索のためです。長い文章を1つのベクトルにすると、複数の話題が平均化されて、どの質問にもそこそこ近くなります。適度に分けると、質問との類似度がはっきり出ます。2つ目は LLM に渡す量のためです。渡すのは検索で選ばれたチャンクだけなので、小さく分けてあれば、必要な部分だけを渡せます。ただし、機械的に分けると、文の途中や、条件とただし書きの間で切れることがあります。そこで、隣り合うチャンクの端を少し重ねます。図のオレンジの部分が、前後の両方のチャンクに入っている文です。大きさは綱引きです。小さくすると話題が絞られて当たりやすくなりますが、前後の文脈が欠けます。大きくすると文脈は保てますが、話題が混ざって類似度がぼやけます。今回は、仕様書の1つの項がおおむね収まる800文字を上限にしました。経験則で決めた値で、ほかの大きさと比べて選んだわけではありません。区切りは、段落、文末、行、句点、読点の順に試します。ライブラリの既定値は英語向けなので、日本語用に句読点を指定しています。ページをまたいでは分けないので、出典を「p.60」のように示せます。次のスライドで、実際のチャンクを見せます。</aside>
+<aside>分けたひとまとまりをチャンクと呼びます。分ける理由は2つあります。1つ目は検索のためです。長い文章を1つのベクトルにすると、複数の話題が平均化されて、どの質問にもそこそこ近くなります。適度に分けると、質問との類似度がはっきり出ます。2つ目は LLM に渡す量のためです。渡すのは検索で選ばれたチャンクだけなので、小さく分けてあれば、必要な部分だけを渡せます。ただし、機械的に分けると、文の途中や、条件とただし書きの間で切れることがあります。そこで、隣り合うチャンクの端を少し重ねます。図のオレンジの部分が、前後の両方のチャンクに入っている文です。大きさは綱引きです。小さくすると話題が絞られて当たりやすくなりますが、前後の文脈が欠けます。大きくすると文脈は保てますが、話題が混ざって類似度がぼやけます。今回は、仕様書の1つの項がおおむね収まる800文字を上限にしました。経験則で決めた値で、ほかの大きさと比べて選んだわけではありません。区切りは、段落、文末、行、句点、読点の順に試します。ライブラリの既定値は英語向けなので、日本語用に句読点を指定しています。ページをまたいでは分けないので、出典を「p.60」のように示せます。実例を1つ挙げます。57ページは757文字と434文字の2つに分かれ、境目の3行、89文字が両方に入っています。「6.8.2 材料」という見出しが後ろのチャンクの先頭にも付くので、後ろだけが検索で選ばれても、何の話かが分かります。重なりは行や文の切れ目の単位で取るので、100文字は上限です。同じページで隣り合う284組の実測では、平均57文字でした。</aside>
 </section>
-<section id="chunk-example" data-transition="fade">
-<p class="eyebrow">ステップ4 チャンク分割の実例</p>
-<h2>57ページは2つに分かれ、境目の3行が両方に入る</h2>
-<div class="cols table-gap">
-<div class="col">
-<p class="label">チャンクA(757文字)の末尾</p>
-<div class="code code-tight">
-<p class="ln">… (5) ひび割れ誘発目地の位置、形状及び寸法は、特記による。</p>
-<p class="hl">6.8.2 材料</p>
-<p class="hl">(1) せき板の材料は、特記による。特記がなければ、次による。</p>
-<p class="hl">(ｱ) コンクリート打放し仕上げの場合は、表 6.2.4 の表面の仕上り程度に見合ったものとする</p>
-</div>
-</div>
-<div class="col">
-<p class="label">チャンクB(434文字)の先頭</p>
-<div class="code code-tight">
-<p class="hl">6.8.2 材料</p>
-<p class="hl">(1) せき板の材料は、特記による。特記がなければ、次による。</p>
-<p class="hl">(ｱ) コンクリート打放し仕上げの場合は、表 6.2.4 の表面の仕上り程度に見合ったものとする</p>
-<p class="ln">。(ｲ) コンクリート打放し仕上げ以外の場合は、(2)(ｲ)又は …</p>
-</div>
-</div>
-</div>
+<section id="store" data-transition="fade">
+<p class="eyebrow">保存</p>
+<h2>文章とベクトルをRDBに保存する</h2>
+<p class="lead">今回はSQLite を利用したが、実運用ではpgvectorなどベクトルに最適化されたものが利用される。</p>
+<table class="table-gap">
+<tr class="thead"><th style="width:17%">列</th><th style="width:21%">中身</th><th style="width:36%">1行あたりの大きさ</th><th>役割</th></tr>
+<tr><td>text</td><td>チャンクの文章</td><td>平均584文字、約1.4KB(34〜800文字)</td><td>LLM に読ませる</td></tr>
+<tr><td>emb</td><td>文章のベクトル</td><td>768次元、3,072バイト(約3KB)</td><td>質問と比べて探す</td></tr>
+<tr><td>path、location</td><td>ファイル名、ページ</td><td>約40バイト</td><td>出典を示す</td></tr>
+</table>
 <div class="cards">
-<div class="card"><p class="big">89文字</p><p class="body">この例の重なり(オレンジの3行)。上限は100文字。</p></div>
-<div class="card"><p class="big">平均57文字</p><p class="body">同じページで隣り合う284組の実測。</p></div>
-<div class="card"><p class="big">50組は0文字</p><p class="body">行の単位で取るので、直前の行が100文字を超えると入らない。</p></div>
+<div class="card"><p class="big">614行</p><p class="body">330ページ分のチャンク</p></div>
+<div class="card"><p class="big">0.9MB</p><p class="body">文章(text)の合計</p></div>
+<div class="card"><p class="big">1.9MB</p><p class="body">ベクトル(emb)の合計</p></div>
+<div class="card"><p class="big">3.2MB</p><p class="body">DBファイル全体</p></div>
 </div>
 <p class="pg"></p>
-<aside>実際に保存されているチャンクです。オレンジの3行が、AとBの両方に入っています。「6.8.2 材料」という見出しと最初の項目が B の先頭にも付くので、B だけが検索で選ばれても、何の話かが分かります。重なりは文字数きっかりではなく、行や文の切れ目の単位で取られます。そのため100文字は上限で、実際の長さはばらつきます。</aside>
+<aside>特別なデータベースではなく、普通のテーブルに1チャンク1行で入れているだけです。文章よりベクトルのほうが大きく、1行あたり約2倍あります。ベクトルから元の文章は復元できないので、必ず対にして保存します。専用のベクトルDB製品も、保存しているものは同じです。違いは件数が増えたときの検索の速さで、社内文書の多くは SQLite の総当たりで間に合います。</aside>
+</section>
+<section id="search" data-transition="fade">
+<p class="eyebrow">検索</p>
+<h2>検索は総当たり。全件と比べて並べるだけ</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">1. 質問をベクトルに</p><p class="sd">Gemini を呼ぶ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">2. 全件を取り出す</p><p class="sd">表から614件</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">3. 類似度を計算</p><p class="sd">1件ずつ掛けて足す</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">4. 高い順に並べる</p><p class="sd">上位5件を使う</p></div>
+</div>
+<div class="cards">
+<div class="card"><p class="tag">質問のベクトル化</p><p class="big">約500ミリ秒</p><p class="body">時間のほとんどは、Gemini の呼び出し。</p></div>
+<div class="card"><p class="tag">614件すべてとの比較</p><p class="big">約17ミリ秒</p><p class="body">索引も、特別な検索エンジンも使っていない。</p></div>
+</div>
+<p class="pg"></p>
+<aside>検索の処理は、コードにしても4行ほどです。lib/search.ts にあります。ベクトルは長さ1に正規化して保存しているので、掛けて足した値(内積)がそのままコサイン類似度になります。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
+</section>
+<section id="tasktype" data-transition="fade">
+<p class="eyebrow">用途の指定</p>
+<h2>質問と文書で、ベクトルの作り方を変えている</h2>
+<div class="cards table-gap">
+<div class="card"><p class="tag">取り込みのとき(チャンク)</p><p class="big" style="font-size:48px">RETRIEVAL_DOCUMENT</p><p class="body">「検索される文書」として、ベクトルにする。</p></div>
+<div class="card"><p class="tag">検索のとき(質問)</p><p class="big" style="font-size:48px">RETRIEVAL_QUERY</p><p class="body">「検索する質問」として、ベクトルにする。</p></div>
+</div>
+<table>
+<tr class="thead"><th style="width:50%">試したこと</th><th>結果</th></tr>
+<tr><td>同じ文を、質問用と文書用の指定でベクトルにする</td><td>類似度 0.856。同じ文でも 1 にならない</td></tr>
+<tr><td>5つの質問を、文書用の指定に変えて検索する</td><td>1位は5問とも同じ。2〜5位は入れ替わった</td></tr>
+</table>
+<p class="note">質問は短い疑問文、文書は長い説明文。形が違っても近くなるよう、モデルが用途ごとに学習している。<br>Gemini 以外にもある。Cohere や Voyage は同じように指定し、E5 などは文の先頭に「query: 」のような目印を付ける。</p>
+<p class="pg"></p>
+<aside>質問をベクトルにするとき、実は1つ指定を加えています。埋め込みの用途の指定です。Gemini の埋め込みは、用途を伝えると、それに合ったベクトルを返します。取り込みのときはチャンクを文書として、検索のときは質問を質問として渡しています。同じ「コンクリートの湿潤養生の期間は」という文でも、指定を変えると別のベクトルになり、両者の類似度は 0.856 でした。イメージとしては、文の先頭に「これは質問」「これは文書」という目印を付けてからモデルに入れている、と考えてください。公開されているモデルでは、実際に query: や passage: という文字列を先頭に付けます。目印に言葉としての意味はなく、学習のときに同じ目印を付けて「この質問とこの文書は近くに置く」と訓練した結果、モデルが作り方を切り替えるようになっています。Gemini の内部が同じ方式かどうかは公開されていません。効果については、今回の5問で質問側を文書用の指定に変えても、1位は変わりませんでした。変わったのは2位以下の顔ぶれと、類似度の値です。文書にない「社員食堂の営業時間は」の1位は、質問用で 0.580、文書用で 0.671 でした。5問だけなので、どちらが良いとまでは言えません。注意点は2つです。取り込みと検索で対になる指定を使うこと。モデルを変えたら全チャンクを取り込み直すこと。OpenAI の埋め込みのように、この指定がないモデルもあります。</aside>
+</section>
+<section id="caveat" data-transition="fade">
+<p class="eyebrow">検索の注意点</p>
+<h2>ベクトル検索の3つの癖</h2>
+<p class="lead">検索は「近い順に並べる」だけで、答えが載っているかは判断しません。</p>
+<div class="cards">
+<div class="card"><h3 class="ttl">必ず何かを返す</h3><p class="body">「社員食堂の営業時間は」でも上位5件が返る。1位の類似度は 0.580。文書にある質問では 0.74 前後で、差は大きくない。</p></div>
+<div class="card"><h3 class="ttl">1位が正解とは限らない</h3><p class="body">「コンクリートの養生期間」では、本命の57ページは2位だった。だから上位5件をまとめて LLM に渡す。</p></div>
+<div class="card"><h3 class="ttl">番号の違いが苦手</h3><p class="body">「JIS A 5308」と「JIS A 5309」の類似度は 0.965。1文字違いの規格番号を区別しにくい。</p></div>
+</div>
+<p class="pg"></p>
+<aside>1つ目の癖があるので、文書にない質問に「記載がありません」と答えさせる役目は、次に説明するプロンプトが担います。3つ目は、文字の一致で探すキーワード検索を組み合わせると改善できます。ハイブリッド検索と呼ばれる方法で、今回は扱っていません。</aside>
 </section>
 <section id="prompt" data-transition="fade">
-<p class="eyebrow">ステップ5 回答生成</p>
+<p class="eyebrow">回答生成</p>
 <h2>LLM に渡しているのは、これがすべて</h2>
 <div class="cols">
 <div class="col-wide stack">
@@ -445,63 +336,27 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 </div>
 </div>
 <p class="pg"></p>
-<aside>LLM から見れば、資料を読んで質問に答える読解問題です。回答がおかしいときは、まず渡した資料の中身を見ます。答えが資料に入っていなければ検索か取り込みの問題で、入っているのに答えが違えば、LLM の読み取りか指示の問題です。指示は、実際に試しながら2回直しました。</aside>
+<aside>LLM から見れば、資料を読んで質問に答える読解問題です。回答がおかしいときは、まず渡した資料の中身を見ます。答えが資料に入っていなければ検索か取り込みの問題で、入っているのに答えが違えば、LLM の読み取りか指示の問題です。指示は、実際に試しながら2回直しました。全文は lib/rag.ts の1か所に書いてあり、コマンドラインと Web 画面の両方がこれを使います。資料は、上位5件の全文をそのまま渡しています。類似度での足切りも要約もしていません。資料と質問を合わせて約3,600文字です。検索は近い順に5件を返すだけなので、関係の薄いものも混ざります。この質問では、回答に使われたのは1番と2番だけでした。類似度の数値とベクトルは LLM に渡していません。次のスライドで、実際に動かします。</aside>
 </section>
-<section id="context" data-transition="fade">
-<p class="eyebrow">ステップ5 LLM に渡す中身</p>
-<h2>システムプロンプトと、上位5件の全文を渡している</h2>
-<div class="cols">
-<div class="col-wide">
-<p class="label">システムプロンプト(毎回同じ。全文)</p>
-<div class="code code-tight">
-<p class="ln">あなたは建築工事の仕様書について質問に答えるアシスタントです。</p>
-<p class="ln">次のルールを守ってください。</p>
-<p class="ln">- 「資料」に書かれている内容だけを根拠にして答える。</p>
-<p class="hl">- 資料に書かれていないことは、推測で補わず、「資料には記載がありません。」とだけ答える。</p>
-<p class="ln">- 根拠にした資料の番号を、文末に [1] のように付ける。</p>
-<p class="ln">- 数値や条件は、資料の表記のまま引用する。</p>
-<p class="ln">- 簡潔に、日本語で答える。</p>
-<p class="ln">- 太字や箇条書きの記号(** や - など)は使わず、普通の文章で答える。</p>
+<section id="demo" data-transition="fade">
+<p class="eyebrow">実演</p>
+<h2>動かして確かめる: Web 画面</h2>
+<div class="code code-tight table-gap">
+<p class="cm"># Web 画面を起動して、ブラウザで開く</p>
+<p class="hl">npm run dev</p>
+<p class="ln">http://localhost:3000</p>
 </div>
-</div>
-<div class="col">
-<p class="label">渡した5件(質問: 埋戻しは何mmごとに…)</p>
-<table>
-<tr class="thead"><th style="width:18%">番号</th><th style="width:24%">類似度</th><th style="width:24%">ページ</th><th>回答で</th></tr>
-<tr><td>[1]</td><td>0.740</td><td>p.20</td><td>使われた</td></tr>
-<tr><td>[2]</td><td>0.724</td><td>p.305</td><td>使われた</td></tr>
-<tr><td>[3]</td><td>0.721</td><td>p.322</td><td>使われず</td></tr>
-<tr><td>[4]</td><td>0.716</td><td>p.56</td><td>使われず</td></tr>
-<tr><td>[5]</td><td>0.714</td><td>p.309</td><td>使われず</td></tr>
-</table>
-<p class="note">5件とも全文をそのまま渡す。類似度での足切りも要約もしない。資料と質問で約3,600文字。</p>
-</div>
-</div>
-<p class="pg"></p>
-<aside>左が、LLM への指示の全文です。lib/rag.ts の1か所に書いてあり、コマンドラインと Web 画面の両方がこれを使います。オレンジの行が、文書にない質問に「記載がありません」と答えさせている指示です。右は、実際に渡した5件です。検索は近い順に5件を返すだけなので、関係の薄いものも混ざります。この質問では、回答に使われたのは1番と2番だけで、残りの3件は LLM が読んだうえで使いませんでした。類似度の数値とベクトルは LLM に渡していません。件数を増やすと取りこぼしは減りますが、プロンプトが長くなり、費用と時間が増えます。</aside>
-</section>
-<section id="demo-ask" data-transition="fade">
-<p class="eyebrow">実演 3</p>
-<h2>動かして確かめる: 回答生成</h2>
-<div class="code table-gap">
-<p class="cm"># 検索して答える。LLM に渡した文章もすべて表示する</p>
-<p class="hl">npm run step5 -- "埋戻しは何mmごとに締め固めますか" --show-prompt</p>
-<p class="cm"># 同じ質問を、検索なしで答えさせる</p>
-<p class="ln">npm run step5 -- "埋戻しは何mmごとに締め固めますか" --no-rag</p>
-<p class="cm"># 文書にない質問</p>
-<p class="ln">npm run step5 -- "社員食堂の営業時間は"</p>
-</div>
-<p class="label">見るところ</p>
+<p class="label">3つの質問をする</p>
 <div class="cards">
-<div class="card"><h3 class="ttl">プロンプトの全文</h3><p class="body">指示、資料、質問の3つの部分が、そのまま見える。</p></div>
-<div class="card"><h3 class="ttl">検索なしとの違い</h3><p class="body">一般論の目安と、仕様書の規定の違いを比べる。</p></div>
-<div class="card"><h3 class="ttl">記載がないとき</h3><p class="body">「資料には記載がありません。」と答える。</p></div>
+<div class="card"><p class="tag">1. 文書にある質問</p><p class="quote">埋戻しは何mmごとに締め固めますか</p><p class="body">回答に [1] が付く。出典の p.20 を押すと、PDF の該当ページが開く。</p></div>
+<div class="card"><p class="tag">2. 文書にない質問</p><p class="quote">社員食堂の営業時間は</p><p class="body">「資料には記載がありません。」と答える。検索結果は5件返っている。</p></div>
+<div class="card card-warn"><p class="tag">3. 表の数値を聞く質問</p><p class="quote">普通ポルトランドセメントで気温15度以上のとき、スラブ下の支柱は何日で外せますか</p><p class="body">この回答は、次のスライドで確かめる。</p></div>
 </div>
 <p class="pg"></p>
-<aside>1つ目のコマンドは出力が長いので、指示、資料の1番、質問、回答の順にスクロールして見せます。回答の文面は毎回少し変わります。2つ目は検索を使わないので、仕様書の規定ではなく一般論が返ります。</aside>
+<aside>実演はここでまとめて行います。ターミナルで npm run dev を実行し、ブラウザで localhost:3000 を開きます。1つ目の質問では、回答、出典の番号、検索で選ばれた5件と類似度を見せます。資料の1番を開くと、LLM に渡したチャンクの全文が見えます。2つ目は文書にない質問です。検索は必ず5件を返しますが、プロンプトの指示が効いて「記載がありません」と答えます。3つ目の回答は「8日」と出ます。合っているかどうかは言わずに、次のスライドに進みます。検索とプロンプトの処理は、コマンドラインと同じ関数を呼んでいます。時間が余ったとき、または Web 画面が動かないときは、コマンドラインで見せます。npm run step1 で類似度の表、npm run step3 -- "質問" で検索だけの結果と所要時間、npm run step5 -- "質問" --show-prompt で LLM に渡した文章の全文、--no-rag を付けると検索なしの回答が出ます。npm run step2 は実行しないでください。取り込んだ内容が消えます。API キーの設定が済んでいることを、発表前に npm run step0 で確かめておきます。</aside>
 </section>
 <section id="failure" data-transition="fade">
-<p class="eyebrow">失敗例</p>
+<p class="eyebrow">RAGの失敗例</p>
 <h2>崩れた表を読み違える</h2>
 <p class="sent">質問: 普通ポルトランドセメントで気温15度以上のとき、スラブ下の支柱は何日で外せますか</p>
 <div class="cols table-gap">
@@ -532,7 +387,7 @@ table { width: 100%; font-size: 28px; color: #3D4A5C; }
 <div class="card"><p class="tag">だから出典も表示する</p><p class="quote quote-last">p.60 を開けば確かめられる</p></div>
 </div>
 <p class="pg"></p>
-<aside>ここまでは、うまくいった例でした。ここからは、実際に起きた失敗です。回答の質は、取り込みでほぼ決まります。検索と回答生成をいくら工夫しても、チャンクが崩れていれば正しく答えられません。実演するなら、npm run step4 -- --show=60 で取り出したテキストを見せ、続けて npm run step5 でこの質問をします。左が、PDF から取り出して LLM に渡したテキストです。列の境目が失われ、「28 285℃以上」のように別のセルの数値がつながっています。LLM は行の最初の数値である8を取りました。正しい値は、PDF の中の文字の位置を調べて確かめました。支柱を早く外しすぎると事故につながる数値です。大事なのは、検索は成功している点です。正しいチャンクが1位で渡っています。原因は検索ではなく、取り込み時の表の崩れです。そして、誤答も正答と同じ見た目で出てきます。出典の番号が付き、文章も自然で、毎回同じ答えになるので、回答だけでは気づけません。RAG で出典を必ず表示するのは、このためです。「p.60」と示されるので、PDF を開けば誤りを見つけられます。数値を扱う用途では、回答をそのまま使わず、出典のページで確かめる運用にします。対策としては、表を画像のまま LLM に読ませて文章に直してから取り込む方法や、表の構造を保って抽出できる道具を使う方法があります。どちらも取り込みの工夫で、今回は扱っていません。このスライドのあとに、Web 画面を実演します。ターミナルで npm run dev を実行し、ブラウザで localhost:3000 を開きます。質問は3つ。「埋戻しは何mmごとに締め固めますか」で通常の回答、「社員食堂の営業時間は」で文書にない質問、「普通ポルトランドセメントで気温15度以上のとき、スラブ下の支柱は何日で外せますか」で失敗例を見せます。失敗例では、資料の1番を開いて崩れたテキストを見せ、ページ番号の p.60 を押して PDF の紙面の表と見比べます。検索とプロンプトの処理は、コマンドラインのときと同じ関数を呼んでいます。実演のあと、次の表紙に進みます。Naive RAG だけでは、こういう誤りが残ります。</aside>
+<aside>直前の実演で、3つ目に聞いた質問です。回答は「8日」でしたが、これは誤りです。回答の質は、取り込みでほぼ決まります。検索と回答生成をいくら工夫しても、チャンクが崩れていれば正しく答えられません。左が、PDF から取り出して LLM に渡したテキストです。列の境目が失われ、「28 285℃以上」のように別のセルの数値がつながっています。LLM は行の最初の数値である8を取りました。正しい値は、PDF の中の文字の位置を調べて確かめました。支柱を早く外しすぎると事故につながる数値です。大事なのは、検索は成功している点です。正しいチャンクが1位で渡っています。原因は検索ではなく、取り込み時の表の崩れです。そして、誤答も正答と同じ見た目で出てきます。出典の番号が付き、文章も自然で、毎回同じ答えになるので、回答だけでは気づけません。RAG で出典を必ず表示するのは、このためです。「p.60」と示されるので、PDF を開けば誤りを見つけられます。数値を扱う用途では、回答をそのまま使わず、出典のページで確かめる運用にします。対策としては、表を画像のまま LLM に読ませて文章に直してから取り込む方法や、表の構造を保って抽出できる道具を使う方法があります。どちらも取り込みの工夫で、今回は扱っていません。Web 画面に戻って見せるなら、資料の1番を開いて崩れたテキストを見せ、ページ番号の p.60 を押して PDF の紙面の表と見比べます。コマンドラインでは npm run step4 -- --show=60 で、取り出したテキストを見られます。このあと、次の表紙に進みます。Naive RAG だけでは、こういう誤りが残ります。</aside>
 </section>
 <section id="part2" class="accent" data-transition="fade">
 <p class="eyebrow">第2部 この先</p>

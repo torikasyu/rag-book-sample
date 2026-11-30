@@ -1,7 +1,7 @@
 <section id="store" data-transition="fade">
-<p class="eyebrow">ステップ2 保存</p>
-<h2>チャンク1件を、テーブルの1行として保存する</h2>
-<p class="lead">「ベクトルDB」の中身は、この表です。SQLite の chunks テーブルに614行あります。</p>
+<p class="eyebrow">保存</p>
+<h2>文章とベクトルをRDBに保存する</h2>
+<p class="lead">今回はSQLite を利用したが、実運用ではpgvectorなどベクトルに最適化されたものが利用される。</p>
 <table class="table-gap">
 <tr class="thead"><th style="width:17%">列</th><th style="width:21%">中身</th><th style="width:36%">1行あたりの大きさ</th><th>役割</th></tr>
 <tr><td>text</td><td>チャンクの文章</td><td>平均584文字、約1.4KB(34〜800文字)</td><td>LLM に読ませる</td></tr>

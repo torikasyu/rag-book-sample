@@ -28,22 +28,16 @@
     "cover",
     "why",
     "overview",
-    "vectors",
     "embed",
     "similarity",
-    "demo-embed",
-    "store",
-    "search",
-    "appx-code",
-    "tasktype",
-    "caveat",
-    "demo-search",
     "ingest",
     "chunk",
-    "chunk-example",
+    "store",
+    "search",
+    "tasktype",
+    "caveat",
     "prompt",
-    "context",
-    "demo-ask",
+    "demo",
     "failure",
     "part2",
     "limits",
@@ -55,18 +49,22 @@
       "start": "cover"
     },
     "s2": {
-      "description": "埋め込み、保存、検索の仕組みと、ベクトル検索の癖",
-      "start": "vectors"
+      "description": "ベクトルと類似度",
+      "start": "embed"
     },
     "s3": {
-      "description": "PDF の取り込み、チャンク分割、プロンプトの組み立て",
+      "description": "PDF の取り込み、チャンク分割、保存",
       "start": "ingest"
     },
     "s4": {
-      "description": "崩れた表を読み違える失敗例と、そこから分かること",
-      "start": "failure"
+      "description": "検索、用途の指定、ベクトル検索の癖",
+      "start": "search"
     },
     "s5": {
+      "description": "プロンプトの組み立て、Web 画面の実演、失敗例",
+      "start": "prompt"
+    },
+    "s6": {
       "description": "第2部: 実用化に向けて精度を上げる方法、まとめ",
       "start": "part2"
     }

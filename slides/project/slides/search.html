@@ -1,5 +1,5 @@
 <section id="search" data-transition="fade">
-<p class="eyebrow">ステップ3 検索</p>
+<p class="eyebrow">検索</p>
 <h2>検索は総当たり。全件と比べて並べるだけ</h2>
 <div class="flow table-gap">
 <div class="step"><p class="st">1. 質問をベクトルに</p><p class="sd">Gemini を呼ぶ</p></div>
@@ -15,5 +15,5 @@
 <div class="card"><p class="tag">614件すべてとの比較</p><p class="big">約17ミリ秒</p><p class="body">索引も、特別な検索エンジンも使っていない。</p></div>
 </div>
 <p class="pg"></p>
-<aside>検索の処理は4行で書けます。コードは次のスライドで見せます。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
+<aside>検索の処理は、コードにしても4行ほどです。lib/search.ts にあります。ベクトルは長さ1に正規化して保存しているので、掛けて足した値(内積)がそのままコサイン類似度になります。時間は実測値です。全件との比較は一瞬で終わるので、この規模なら総当たりで困りません。質問と文書で言葉が違っていても見つかるのが、ベクトル検索の強みです。</aside>
 </section>
