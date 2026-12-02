@@ -1,0 +1,20 @@
+<section id="fulltext" data-transition="fade">
+<p class="eyebrow">社内文書の検索</p>
+<h2>全文検索は「キーワード」は探せるが「意味」は探せない</h2>
+<div class="flow table-gap">
+<div class="step"><p class="st">文書</p><p class="sd">社内PDFなど</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">単語に分解</p><p class="sd">キーワード抽出</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step step-key"><p class="st">索引（index）</p><p class="sd">単語 → ページ</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:24px; background:#8A94A3"></x-shape>
+<div class="step"><p class="st">検索結果</p><p class="sd">一致した箇所</p></div>
+</div>
+<div class="cards">
+<div class="card"><p class="tag">キーワード検索（文字の一致）</p><p class="quote">「埋戻し」「JIS A 5308」</p><p class="body">言葉がそのまま一致すれば、高速かつ正確にヒットする。</p></div>
+<div class="card card-warn"><p class="tag">意味での検索はできない</p><p class="quote">「掘った土を戻して固める厚さは？」</p><p class="body">言い換えや自然な質問文では、キーワードが一致せず見つからない。</p></div>
+</div>
+<p class="note">言葉が違っても「意味の近さ」で探し出し、LLM に答えさせるのが RAG です。</p>
+<p class="pg"></p>
+<aside>社内文書の検索でよく使われる全文検索は、文書を単語に分解して「どのキーワードが何ページにあるか」という索引（インデックス）を作ります。そのため、単語がそのまま一致する検索は得意ですが、言い換えや質問文のような「意味での検索」はできません。そこで、意味の近さで探せる仕組みと LLM を組み合わせる RAG につなげます。</aside>
+</section>

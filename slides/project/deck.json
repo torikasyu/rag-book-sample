@@ -26,6 +26,7 @@
   "lists": "css",
   "order": [
     "cover",
+    "fulltext",
     "why",
     "overview",
     "embed",
