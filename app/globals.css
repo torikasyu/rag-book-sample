@@ -219,3 +219,239 @@ form button:disabled {
 .hits a.location:hover {
   text-decoration: underline;
 }
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.page-header p {
+  margin-bottom: 0;
+}
+
+.nav-link {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  border-color: var(--accent);
+}
+
+.sim-panel,
+.sim-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  margin-bottom: 16px;
+}
+
+.sim-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sim-presets button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sim-presets button:hover {
+  border-color: var(--accent);
+}
+
+.sim-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sim-textarea,
+.sim-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.sim-textarea:focus,
+.sim-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.sim-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sim-actions .sim-input {
+  flex: 1;
+}
+
+.sim-submit {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sim-submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sim-meta {
+  margin: 16px 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sim-card h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.sim-query {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sim-legend,
+.sim-list,
+.sim-vectors {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.sim-legend li {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.sim-table-wrap {
+  overflow-x: auto;
+}
+
+.sim-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-table th,
+.sim-table td {
+  min-width: 64px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.sim-table th {
+  background: var(--bg);
+}
+
+.sim-diag {
+  color: var(--muted);
+}
+
+.sim-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.sim-list li:last-child {
+  border-bottom: none;
+}
+
+.sim-badge {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+}
+
+.sim-score {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-bar-wrap {
+  width: 100px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sim-bar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.sim-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.sim-vectors li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.sim-vectors li:last-child {
+  border-bottom: none;
+}
+
+.sim-vectors code {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+

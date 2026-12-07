@@ -3,6 +3,7 @@
 // チャット画面。質問を /api/chat に送り、返ってきた回答と検索結果を表示する。
 
 import { useChat } from "@ai-sdk/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ChatMessage, Hit } from "../lib/chat-types";
 
@@ -33,9 +34,14 @@ export default function Page() {
 
   return (
     <main>
-      <header>
-        <h1>研修用RAG</h1>
-        <p>公共建築工事標準仕様書(建築工事編)令和7年版の内容に答えます。</p>
+      <header className="page-header">
+        <div>
+          <h1>研修用RAG</h1>
+          <p>公共建築工事標準仕様書(建築工事編)令和7年版の内容に答えます。</p>
+        </div>
+        <Link href="/similarity" className="nav-link">
+          ベクトル類似度デモ →
+        </Link>
       </header>
 
       {messages.length === 0 && (
