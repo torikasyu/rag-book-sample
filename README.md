@@ -41,35 +41,23 @@ GOOGLE_GENERATIVE_AI_API_KEY=ここにキーを貼る
 npm run step0
 ```
 
-### 3. 題材の PDF を置く
-
-PDF はリポジトリに含めていません。国土交通省のサイトから取得して、`data/` に置きます。
-
-```bash
-mkdir -p data
-```
-
-```bash
-curl -L -o data/kokyo-kenchiku-hyojun-shiyosho-r7.pdf https://www.mlit.go.jp/gobuild/content/001888816.pdf
-```
-
-掲載ページは https://www.mlit.go.jp/gobuild/kenchiku_hyoushi.html です。
-
-### 4. PDF を取り込む
-
-```bash
-npm run step4
-```
-
-PDF をチャンクに分けてベクトルにし、`rag.db` に614件を保存します。有料の枠では約30秒、無料枠では1分あたりの上限があるため数分かかります。
-
-### 5. Web 画面を開く
+### 3. Web 画面を開く
 
 ```bash
 npm run dev
 ```
 
-ブラウザで http://localhost:3000 を開き、仕様書について質問します。回答には出典の番号が付き、検索で選ばれた5件とページ番号を確認できます。
+ブラウザで http://localhost:3000 を開き、仕様書について質問します。回答には出典の番号が付き、検索で選ばれた5件とページ番号を確認できます。出典のリンクから、PDF の該当ページを開けます。
+
+題材の PDF(`data/`)と、取り込み済みの DB(`rag.db`、614件)はリポジトリに含めてあるので、取り込みをやり直す必要はありません。
+
+### 取り込みをやり直すとき
+
+```bash
+npm run step4
+```
+
+PDF をチャンクに分けてベクトルにし、`rag.db` に保存し直します。有料の枠では約30秒、無料枠では1分あたりの上限があるため数分かかります。
 
 ## ステップごとのコマンド
 
@@ -94,7 +82,7 @@ npm run dev
 | `lib/` | スクリプトと Web 画面で共有する部品(埋め込み、DB、検索、回答生成) |
 | `app/` | Next.js のチャット画面と API |
 | `slides/` | 発表スライドのソースと、再生用の HTML |
-| `data/` | 題材の PDF を置く場所(Git 管理外) |
+| `data/` | 題材の PDF |
 
 全体の計画と、使っている技術の一覧は [PLAN.md](PLAN.md) にあります。
 
@@ -112,4 +100,4 @@ npm run dev
 ## 注意
 
 - これは仕組みを学ぶためのサンプルです。表の数値を読み違える例があり、回答はそのまま使わず、出典のページで確かめてください。
-- 題材の PDF を利用するときは、[国土交通省ホームページの利用ルール](https://www.mlit.go.jp/link.html)を確認してください。
+- 題材の PDF は、国土交通省大臣官房官庁営繕部「公共建築工事標準仕様書(建築工事編)令和7年版」です。入手元は https://www.mlit.go.jp/gobuild/kenchiku_hyoushi.html です。利用するときは、[国土交通省ホームページの利用ルール](https://www.mlit.go.jp/link.html)を確認してください。
